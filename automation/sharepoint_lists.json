@@ -1,5 +1,5 @@
 {
-  "version": "1.1",
+  "version": "1.2",
   "notes": [
     "Titleは特記の一意キー。SharePoint既定のCreated/Modified/Author/Editor/IDも使用。",
     "複数権限範囲を1台帳に混在させない。",
@@ -65,6 +65,28 @@
           "required": true,
           "unique": false,
           "indexed": false
+        },
+        {
+          "internal_name": "CurrentFileIdentifier",
+          "type": "Text",
+          "required": true,
+          "unique": false,
+          "indexed": false
+        },
+        {
+          "internal_name": "CurrentFileUrl",
+          "type": "Text",
+          "required": true,
+          "unique": false,
+          "indexed": false
+        },
+        {
+          "internal_name": "AutoPublishSafe",
+          "type": "Boolean",
+          "required": true,
+          "unique": false,
+          "indexed": false,
+          "default": false
         }
       ]
     },
@@ -268,6 +290,44 @@
           "required": true,
           "unique": false,
           "indexed": false
+        },
+        {
+          "internal_name": "PublicationState",
+          "type": "Choice",
+          "required": false,
+          "unique": false,
+          "indexed": true,
+          "choices": [
+            "PENDING",
+            "DONE",
+            "FAILED"
+          ]
+        },
+        {
+          "internal_name": "PublishedAt",
+          "type": "DateTime",
+          "required": false,
+          "unique": false,
+          "indexed": false
+        },
+        {
+          "internal_name": "CurrentVersion",
+          "type": "Text",
+          "required": false,
+          "unique": false,
+          "indexed": false
+        },
+        {
+          "internal_name": "ImportMode",
+          "type": "Choice",
+          "required": false,
+          "unique": false,
+          "indexed": false,
+          "choices": [
+            "AUTO_SAFE",
+            "HUMAN",
+            "GENESIS"
+          ]
         }
       ]
     },

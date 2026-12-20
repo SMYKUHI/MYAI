@@ -1,6 +1,12 @@
 {
   "type": "object",
   "properties": {
+    "snapshot_mode": {
+      "type": "string",
+      "enum": [
+        "FULL"
+      ]
+    },
     "schema_version": {
       "type": "string",
       "enum": [
@@ -1323,14 +1329,19 @@
                 "minLength": 1,
                 "enum": [
                   "UNVERIFIED",
-                  "PARTIAL"
+                  "PARTIAL",
+                  "VERIFIED",
+                  "CONTRADICTED"
                 ]
               },
               "review_status": {
                 "type": "string",
                 "minLength": 1,
                 "enum": [
-                  "CANDIDATE"
+                  "CANDIDATE",
+                  "APPROVED",
+                  "REJECTED",
+                  "RETIRED"
                 ]
               },
               "reusable_scope": {
@@ -1477,7 +1488,9 @@
                 "type": "string",
                 "minLength": 1,
                 "enum": [
-                  "CANDIDATE"
+                  "CANDIDATE",
+                  "APPROVED",
+                  "REJECTED"
                 ]
               }
             },
@@ -1495,10 +1508,35 @@
           }
         }
       },
+      "required": [
+        "LOCATIONS",
+        "SOURCES",
+        "MEETINGS",
+        "PROJECT_ITEMS",
+        "ISSUES",
+        "ISSUE_ITEM_LINKS",
+        "EVENTS",
+        "EVENT_SOURCES",
+        "REQUIREMENTS",
+        "OPTIONS",
+        "EVALUATIONS",
+        "DECISIONS",
+        "DECISION_OPTION_RESULTS",
+        "DECISION_FACTORS",
+        "ACTIONS",
+        "REVIEW_RUNS",
+        "COVERAGE",
+        "PROPOSALS",
+        "KNOWLEDGE",
+        "KNOWLEDGE_MASTER_LINKS",
+        "KNOWLEDGE_EVIDENCE",
+        "MASTER_CHANGE_PROPOSALS"
+      ],
       "additionalProperties": false
     }
   },
   "required": [
+    "snapshot_mode",
     "schema_version",
     "master_revision",
     "job_id",

@@ -13,14 +13,12 @@ for name,t in s['tables'].items():
         p=string()
         if c in {*t['required'],*t['primary_key']}: p['minLength']=1
         if c in t['enums']: p['enum']=t['enums'][c]+([] if 'minLength' in p else [''])
-        if name=='KNOWLEDGE' and c=='review_status': p['enum']=['CANDIDATE']
-        if name=='KNOWLEDGE' and c=='verification_status': p['enum']=['UNVERIFIED','PARTIAL']
-        if name=='MASTER_CHANGE_PROPOSALS' and c=='review_status': p['enum']=['CANDIDATE']
+        # Full snapshot may retain unchanged human-approved historical rows. The flow checks NEW/CHANGED rows.
         props[c]=p
     tables[name]={'type':'array','items':{'type':'object','properties':props,'required':t['columns'],'additionalProperties':False}}
-props={'schema_version':string(enum=[s['schema_version']]),'master_revision':string(enum=[s['master_revision']]),
+props={'snapshot_mode':string(enum=['FULL']),'schema_version':string(enum=[s['schema_version']]),'master_revision':string(enum=[s['master_revision']]),
        'job_id':string(pattern=uuid),'project_id':string(minLength=1),'task_type':string(enum=['MINUTES','REVIEW','KNOWLEDGE']),
        'base_commit_id':string(pattern='^$|'+uuid),'created_at':string(minLength=1),'summary':string(),
-       'tables':{'type':'object','properties':tables,'additionalProperties':False}}
+       'tables':{'type':'object','properties':tables,'required':list(tables),'additionalProperties':False}}
 contract={'type':'object','properties':props,'required':list(props),'additionalProperties':False}
 (R/'result.schema.json').write_text(json.dumps(contract,ensure_ascii=False,indent=2)+'\n')

@@ -4,7 +4,7 @@
   "job_id": "550e8400-e29b-41d4-a716-446655440000",
   "project_id": "DEMO-A",
   "task_type": "REVIEW",
-  "base_commit_id": "",
+  "base_commit_id": "4b6c2a80-1111-4111-8111-000000000001",
   "created_at": "2026-12-20T17:00:00+09:00",
   "summary": "架空A工場の設計レビュー・知識候補。採否・未確認条件を記録した取込審査用データ。",
   "tables": {
@@ -189,6 +189,7 @@
         "supersedes_event_id": ""
       }
     ],
+    "EVENT_SOURCES": [],
     "REQUIREMENTS": [
       {
         "project_id": "DEMO-A",
@@ -291,6 +292,10 @@
         "source_event_id": "E2"
       }
     ],
+    "ACTIONS": [],
+    "REVIEW_RUNS": [],
+    "COVERAGE": [],
+    "PROPOSALS": [],
     "KNOWLEDGE": [
       {
         "knowledge_id": "DEMO-A-K1",
@@ -324,6 +329,8 @@
         "source_ref": "DEMO:E2",
         "applicability_note": "架空事例・未検証"
       }
-    ]
-  }
+    ],
+    "MASTER_CHANGE_PROPOSALS": []
+  },
+  "snapshot_mode": "FULL"
 }

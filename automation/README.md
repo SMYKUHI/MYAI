@@ -1,4 +1,4 @@
-# MYAI / Power Automate設計（v1.1）
+# MYAI / Power Automate設計（v1.2）
 2026-12-20。**入口はCopilotの生成ファイルのフォルダ監視のみ。Teamsへの投稿・投稿監視・通知は廃止。Power AutomateからCopilotは起動できない。**
 このディレクトリは手動構築用の仕様・契約・テストであり、インポート可能なPower Automateソリューション実体ではない。実環境の接続、権限、DLP、ライセンス、サイト・保管場所は管理者と確認する。
 
@@ -10,7 +10,7 @@ Microsoft 365 Copilot Chatの生成ファイルは、環境によってOneDrive 
 4. JSONが保存できない場合はExcel搬送形式（[excel_transport.md](excel_transport.md)）を検証する。どちらも保存できない場合は許可済みフォルダへの利用者による保存を要し、完全自動とは扱わない。Copilotの予約実行でも保存先と生成可否を別途確認する。
 
 ## 構成
-Copilot（利用者またはCopilot側で許可された独立の予約実行）→ 分析／議事録／設計レビュー／知識候補 → 既定の生成ファイル保管フォルダ → F02 → MYAI_Jobs → F03 → 検証・固定コピー → F04の人による取込許可 → 確定JSON台帳。
+Copilot（利用者またはCopilot側で許可された独立の予約実行）→ 分析／議事録／設計レビュー／知識候補 → 既定の生成ファイル保管フォルダ → F02 → MYAI_Jobs → F03 → 検証・固定コピー → F04の人による取込許可 → 確定JSON台帳 → **固定Currentファイルを置換** → Copilotの次回独立実行が更新版を参照。
 F06は漏れ・異常を検出する。結果・審査・エラーはSharePoint台帳のビューで確認する。F01(Teams受付)とF05(Teams通知)は廃止し、番号は互換性のため欠番。Power Automateは判断を生成せず、次の推奨作業は結果に記録するだけでCopilotを起動しない。
 
 ## 導入単位
@@ -21,6 +21,7 @@ OneDrive for Business/
   Documents/Copilot/Created/  # 正確なフォルダは実機で確認。唯一の監視元
 SharePoint/MYAI/
   Masters/              # 読取専用マスター・改訂番号
+  Current/<project_id>.json # Copilotの固定参照先、F03のみ既存内容更新
   Snapshots/            # 検証した結果JSONの固定コピー
   Committed/            # 確定データ（追記専用、フローのみ書込）
   Outputs/Internal/     # 社内報告・照会データ
@@ -31,8 +32,11 @@ SharePoint/MYAI/
 
 ## Copilotの出力契約
 [dispatchスキル](copilot_dispatch_skill.md)、[結果JSONスキーマ](result.schema.json)、[架空の出力例](examples/demo.ready.json)。
-ファイル名：`MYAI_<job_id>.ready.json`（Excel搬送試験に合格した場合のみ `MYAI_<job_id>.ready.xlsx` を許可）。1案件・1成果・1job_id。新しい成果は小文字UUID。再送は同じjob_id、同一内容に限定。修正は新job_id、新しい基準コミットを参照。既存ファイルの上書き禁止。Copilotに任意のフォルダへの自動保存を仮定しない。
-既存の `../schema/data_schema.json` の行スキーマ・主キーを維持。PROJECTSと共通マスターは書込対象外。案件を識別する行は同一project_idのみ。知識候補は案件内に留め、横断利用公開・マスター変更は別の審査。削除・承認状態の自動生成は禁止。新イベントは追記、現況表は現行行を更新候補として提出。根拠を記録。取込承認は設計・客先の承認とは別。
+ファイル名：`MYAI_<job_id>.ready.json`（Excel搬送試験に合格した場合のみ `MYAI_<job_id>.ready.xlsx` を許可）。1案件・1成果・1job_id。新しい成果は小文字UUID。snapshot_mode=FULL、全22配列を出力し、旧版を保持して追記する。base_commit_idは固定Currentのjob_id。再送は同じjob_id、同一内容に限定。修正は新job_id、新しい基準コミットを参照。既存ファイルの上書き禁止。Copilotに任意のフォルダへの自動保存を仮定しない。
+既存の `../schema/data_schema.json` の行スキーマ・主キーを維持。PROJECTSと共通マスターは書込対象外。案件を識別する行は同一project_idのみ。知識候補は案件内に留め、横断利用公開・マスター変更は別の審査。削除・承認状態の自動生成は禁止。新イベントは追記、現況表は現行行を修正候補として提出し、既存の全行を保持する。根拠を記録。取込承認は設計・客先の承認とは別。
+
+## 自己更新型外部記憶
+[メモリ更新仕様](memory_cycle.md) を標準とする。F03が固定CurrentファイルをUpdate fileで置換する。初期は全件取込審査、試験後に限定的な自動公開を許可できる。参照ファイルのクラウド知識ソースとしての利用可否・最新性・全件読取を必ず実機確認。旧版参照や欠落は上書き拒否。
 
 ## 実装
 詳細：[flow_steps.md](flow_steps.md)。試験：[test_matrix.md](test_matrix.md)。OneDriveフォルダ選択・対応形式の実機検証を最優先。トリガーが内部移動ファイルを検知しない場合に備え、F06は同一フォルダの定期巡回を行う。Copilotの起動・Teams投稿は全段階で実装しない。
