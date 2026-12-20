@@ -38,3 +38,6 @@ Python 3で `python tools/validate.py` を実行する。検証は構造・参�
 
 ### Power Automate連携（設計）
 [automation/README.md](automation/README.md) — 会社OneDriveのCopilot生成ファイル保管フォルダだけを監視する疑似自立型エージェントのフロー仕様。Teams投稿は廃止、Power AutomateからCopilotは呼び出さない。保存先・生成可能形式は実機確認が必要。固定参照元を上書きして次回Copilotが更新済み記憶を使用する[自己更新仕様](automation/memory_cycle.md)、完全版JSON契約、Copilot出力スキル、SharePoint台帳定義、フロー構築手順、受入試験を収録。実フローはテナント内で手動構築・試験する。
+
+### Copilotエージェント本体・登録用スキル
+[agent/README.md](agent/README.md) — Agent Builderの本体指示、5つの個別スキルZIP、設定手順、開始プロンプト、統合スクリプト、試験。Copilot Studio不要。最新記憶は承認済みクラウドリンクで参照し、生成フォルダ監視のPower Automateで固定Currentを更新する。

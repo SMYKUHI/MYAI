@@ -1,0 +1,91 @@
+{
+  "version": "1.0.0",
+  "agent_instruction_characters": 3931,
+  "master_revision": "2026-12-20.initial",
+  "skills": [
+    {
+      "name": "myai-source-intake",
+      "canonical_source": "agent/source_intake_skill.md",
+      "description": "案件識別、メール・チャット・議事録・トランスクリプト・図面等の情報収集、前回以降の変更、定期点検。",
+      "instruction_characters": 1589,
+      "zip": "dist/myai-source-intake.zip",
+      "zip_bytes": 6727,
+      "sha256": "be750caf83f42790dc7d32ddc2863b53d247e27296ab78376b4fea2b90dea8f0",
+      "files": [
+        "SKILL.md",
+        "resources/data_schema.json"
+      ]
+    },
+    {
+      "name": "myai-meeting-minutes",
+      "canonical_source": "skills/meeting_minutes_skill.md",
+      "description": "建築設計・工事・設備・行政協議の客先提出用議事録。行政文書風の常体、文末、敬語、合意・承認・根拠の整理。",
+      "instruction_characters": 19345,
+      "zip": "dist/myai-meeting-minutes.zip",
+      "zip_bytes": 55956,
+      "sha256": "68891b8c242975ff32071932dd55e170d82dc5cdb00542c3c95f3e32e9f5c26e",
+      "files": [
+        "SKILL.md",
+        "resources/architecture_abbreviations.csv",
+        "resources/data_schema.json",
+        "resources/decision_factor_master.csv",
+        "resources/design_issue_master.csv",
+        "resources/master_relations.csv"
+      ]
+    },
+    {
+      "name": "myai-design-review",
+      "canonical_source": "skills/design_review_skill.md",
+      "description": "建築設計項目の全件照合、設計条件、進捗、重要な未確認項目、次回打合せ議題、矛盾・残対応・潜在論点の抽出。",
+      "instruction_characters": 5428,
+      "zip": "dist/myai-design-review.zip",
+      "zip_bytes": 46965,
+      "sha256": "54508a7f8020c621326087d9e5f8ab141e1a08ce5559a484bd0e1779159950e2",
+      "files": [
+        "SKILL.md",
+        "resources/architecture_abbreviations.csv",
+        "resources/data_schema.json",
+        "resources/decision_factor_master.csv",
+        "resources/design_issue_master.csv",
+        "resources/master_relations.csv"
+      ]
+    },
+    {
+      "name": "myai-knowledge-management",
+      "canonical_source": "skills/knowledge_management_skill.md",
+      "description": "案件横断で採用・不採用理由や意思決定要因、検証結果、反例を整理し設計知識候補を蓄積、再利用する。",
+      "instruction_characters": 1406,
+      "zip": "dist/myai-knowledge-management.zip",
+      "zip_bytes": 42884,
+      "sha256": "028138e5cb0822d81ce737843bcb5111c39c3ede314cca2e38580eecd1c8e816",
+      "files": [
+        "SKILL.md",
+        "resources/architecture_abbreviations.csv",
+        "resources/data_schema.json",
+        "resources/decision_factor_master.csv",
+        "resources/design_issue_master.csv",
+        "resources/master_relations.csv"
+      ]
+    },
+    {
+      "name": "myai-memory-dispatch",
+      "canonical_source": "agent/memory_dispatch_skill.md",
+      "description": "固定Currentの完全読取と版確認、変更行の統合、データ消失防止、完全版JSON生成、OneDrive監視フォルダへの引渡し。",
+      "instruction_characters": 2397,
+      "zip": "dist/myai-memory-dispatch.zip",
+      "zip_bytes": 52144,
+      "sha256": "e49dc102f17ae275deae32f6b99cf864cb2f3388fb58ffa296b0a23eb27b7b9f",
+      "files": [
+        "SKILL.md",
+        "resources/architecture_abbreviations.csv",
+        "resources/data_schema.json",
+        "resources/decision_factor_master.csv",
+        "resources/design_issue_master.csv",
+        "resources/excel_transport.md",
+        "resources/master_relations.csv",
+        "resources/result.schema.json",
+        "scripts/merge_snapshot.py"
+      ]
+    }
+  ]
+}
