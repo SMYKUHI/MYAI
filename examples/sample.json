@@ -1,0 +1,430 @@
+{
+  "PROJECTS": [
+    {
+      "project_id": "DEMO-A",
+      "project_name": "架空A工場",
+      "project_code": "",
+      "stage": "基本設計",
+      "location": "",
+      "status": "",
+      "data_owner": "",
+      "access_scope": "",
+      "created_at": ""
+    },
+    {
+      "project_id": "DEMO-B",
+      "project_name": "架空B倉庫",
+      "project_code": "",
+      "stage": "基本設計",
+      "location": "",
+      "status": "",
+      "data_owner": "",
+      "access_scope": "",
+      "created_at": ""
+    }
+  ],
+  "LOCATIONS": [
+    {
+      "project_id": "DEMO-A",
+      "scope_id": "ROOT",
+      "parent_scope_id": "",
+      "scope_type": "PROJECT",
+      "name": "案件全体",
+      "location_note": ""
+    },
+    {
+      "project_id": "DEMO-A",
+      "scope_id": "ROOM-1",
+      "parent_scope_id": "ROOT",
+      "scope_type": "ROOM",
+      "name": "生産室",
+      "location_note": ""
+    },
+    {
+      "project_id": "DEMO-B",
+      "scope_id": "ROOT",
+      "parent_scope_id": "",
+      "scope_type": "PROJECT",
+      "name": "案件全体",
+      "location_note": ""
+    },
+    {
+      "project_id": "DEMO-B",
+      "scope_id": "ROOM-1",
+      "parent_scope_id": "ROOT",
+      "scope_type": "ROOM",
+      "name": "倉庫",
+      "location_note": ""
+    }
+  ],
+  "SOURCES": [
+    {
+      "project_id": "DEMO-A",
+      "source_id": "S1",
+      "source_type": "EMAIL",
+      "source_date": "2026-12-01",
+      "author": "架空発注者",
+      "title": "設備条件メール（架空）",
+      "source_ref": "DEMO:mail-1",
+      "revision": "",
+      "access_state": "RETRIEVED",
+      "visibility": "INTERNAL"
+    },
+    {
+      "project_id": "DEMO-A",
+      "source_id": "S2",
+      "source_type": "TRANSCRIPT",
+      "source_date": "2026-12-10",
+      "author": "架空関係者",
+      "title": "設計打合せ記録（架空）",
+      "source_ref": "DEMO:meeting-1",
+      "revision": "",
+      "access_state": "RETRIEVED",
+      "visibility": "INTERNAL"
+    }
+  ],
+  "MEETINGS": [
+    {
+      "project_id": "DEMO-A",
+      "meeting_id": "M1",
+      "meeting_date": "2026-12-10",
+      "meeting_title": "第1回設計打合せ（架空）",
+      "revision": "1",
+      "document_status": "DRAFT",
+      "source_id": "S2"
+    }
+  ],
+  "PROJECT_ITEMS": [
+    {
+      "project_id": "DEMO-A",
+      "item_id": "IT1",
+      "master_id": "ARC-03-04",
+      "scope_id": "ROOM-1",
+      "item_title": "生産室の天井高さ",
+      "applicability": "APPLICABLE",
+      "applicability_reason": "設備高さと有効空間を検討",
+      "applicability_event_id": "E1",
+      "current_value": "7000",
+      "unit": "mm",
+      "decision_state": "DECIDED",
+      "approval_state": "APPROVED",
+      "verification_state": "UNKNOWN",
+      "decision_event_id": "E3",
+      "approval_event_id": "E4",
+      "verification_event_id": "",
+      "latest_event_id": "E4"
+    },
+    {
+      "project_id": "DEMO-B",
+      "item_id": "IT1",
+      "master_id": "ARC-03-04",
+      "scope_id": "ROOM-1",
+      "item_title": "倉庫の天井高さ",
+      "applicability": "POSSIBLE",
+      "applicability_reason": "",
+      "applicability_event_id": "",
+      "current_value": "",
+      "unit": "",
+      "decision_state": "UNKNOWN",
+      "approval_state": "UNKNOWN",
+      "verification_state": "UNKNOWN",
+      "decision_event_id": "",
+      "approval_event_id": "",
+      "verification_event_id": "",
+      "latest_event_id": ""
+    }
+  ],
+  "ISSUES": [
+    {
+      "project_id": "DEMO-A",
+      "issue_id": "I1",
+      "title": "生産設備の納まりに伴う天井高さ",
+      "discipline": "意匠",
+      "scope_id": "ROOM-1",
+      "primary_item_id": "IT1",
+      "first_meeting_id": "M1",
+      "issue_state": "DECIDED",
+      "latest_event_id": "E4"
+    }
+  ],
+  "ISSUE_ITEM_LINKS": [
+    {
+      "project_id": "DEMO-A",
+      "issue_id": "I1",
+      "item_id": "IT1",
+      "relation_type": "PRIMARY",
+      "source_id": "S1",
+      "reason": "設備高さに伴う天井高さの要求"
+    }
+  ],
+  "EVENTS": [
+    {
+      "project_id": "DEMO-A",
+      "event_id": "E1",
+      "meeting_id": "",
+      "source_id": "S1",
+      "issue_id": "I1",
+      "event_date": "2026-12-01",
+      "event_order": "1",
+      "event_type": "REQUEST",
+      "actor": "架空発注者",
+      "content": "設備高さ5,500mm。上部の保守空間の確保を希望。",
+      "before_value": "",
+      "after_value": "",
+      "reason": "",
+      "condition": "",
+      "state_after": "OPEN",
+      "related_action_id": "",
+      "source_ref": "DEMO:E1",
+      "supersedes_event_id": ""
+    },
+    {
+      "project_id": "DEMO-A",
+      "event_id": "E2",
+      "meeting_id": "M1",
+      "source_id": "S2",
+      "issue_id": "I1",
+      "event_date": "2026-12-10",
+      "event_order": "2",
+      "event_type": "REVIEW",
+      "actor": "架空設計者",
+      "content": "6,000mm案と7,000mm案を比較。6,000mm案は保守空間不足、7,000mm案は必要空間を確保できる見込み。",
+      "before_value": "",
+      "after_value": "",
+      "reason": "保守空間",
+      "condition": "",
+      "state_after": "IN_REVIEW",
+      "related_action_id": "",
+      "source_ref": "DEMO:E2",
+      "supersedes_event_id": ""
+    },
+    {
+      "project_id": "DEMO-A",
+      "event_id": "E3",
+      "meeting_id": "M1",
+      "source_id": "S2",
+      "issue_id": "I1",
+      "event_date": "2026-12-10",
+      "event_order": "3",
+      "event_type": "DECISION",
+      "actor": "架空設計者",
+      "content": "天井高さを7,000mmとする。",
+      "before_value": "",
+      "after_value": "",
+      "reason": "必要な保守空間の確保",
+      "condition": "",
+      "state_after": "DECIDED",
+      "related_action_id": "",
+      "source_ref": "DEMO:E3",
+      "supersedes_event_id": ""
+    },
+    {
+      "project_id": "DEMO-A",
+      "event_id": "E4",
+      "meeting_id": "M1",
+      "source_id": "S2",
+      "issue_id": "I1",
+      "event_date": "2026-12-10",
+      "event_order": "4",
+      "event_type": "APPROVAL",
+      "actor": "架空発注者",
+      "content": "架空発注者より7,000mm案を承認した旨の発言があった。",
+      "before_value": "",
+      "after_value": "",
+      "reason": "保守空間の確保",
+      "condition": "",
+      "state_after": "DECIDED",
+      "related_action_id": "",
+      "source_ref": "DEMO:E4",
+      "supersedes_event_id": ""
+    }
+  ],
+  "EVENT_SOURCES": [],
+  "REQUIREMENTS": [
+    {
+      "project_id": "DEMO-A",
+      "requirement_id": "R1",
+      "issue_id": "I1",
+      "requirement_type": "REQUIREMENT",
+      "content": "機器上部の保守空間を確保する",
+      "value": "",
+      "unit": "",
+      "status": "PROPOSED",
+      "source_event_id": "E1"
+    }
+  ],
+  "OPTIONS": [
+    {
+      "project_id": "DEMO-A",
+      "option_id": "O1",
+      "issue_id": "I1",
+      "title": "6,000mm案",
+      "description": "",
+      "option_state": "REJECTED",
+      "source_event_id": "E2"
+    },
+    {
+      "project_id": "DEMO-A",
+      "option_id": "O2",
+      "issue_id": "I1",
+      "title": "7,000mm案",
+      "description": "",
+      "option_state": "ADOPTED",
+      "source_event_id": "E2"
+    }
+  ],
+  "EVALUATIONS": [
+    {
+      "project_id": "DEMO-A",
+      "evaluation_id": "V1",
+      "option_id": "O1",
+      "criterion": "保守空間",
+      "requirement_id": "R1",
+      "result": "不足",
+      "rationale": "",
+      "source_event_id": "E2"
+    },
+    {
+      "project_id": "DEMO-A",
+      "evaluation_id": "V2",
+      "option_id": "O2",
+      "criterion": "保守空間",
+      "requirement_id": "R1",
+      "result": "確保できる見込み",
+      "rationale": "",
+      "source_event_id": "E2"
+    }
+  ],
+  "DECISIONS": [
+    {
+      "project_id": "DEMO-A",
+      "decision_id": "D1",
+      "issue_id": "I1",
+      "decision_event_id": "E3",
+      "decision_date": "2026-12-10",
+      "decision_state": "DECIDED",
+      "selected_option_id": "O2",
+      "outcome": "7,000mm",
+      "adoption_reason": "必要な保守空間を確保できる見込み",
+      "decision_maker": "架空発注者・設計者",
+      "approval_scope": "天井高さ",
+      "condition": "",
+      "supersedes_decision_id": "",
+      "verification_result": "未確認",
+      "verification_event_id": ""
+    }
+  ],
+  "DECISION_OPTION_RESULTS": [
+    {
+      "project_id": "DEMO-A",
+      "decision_id": "D1",
+      "option_id": "O1",
+      "disposition": "REJECTED",
+      "reason": "保守空間不足",
+      "source_event_id": "E2"
+    },
+    {
+      "project_id": "DEMO-A",
+      "decision_id": "D1",
+      "option_id": "O2",
+      "disposition": "ADOPTED",
+      "reason": "必要空間を確保できる見込み",
+      "source_event_id": "E2"
+    }
+  ],
+  "DECISION_FACTORS": [
+    {
+      "project_id": "DEMO-A",
+      "decision_id": "D1",
+      "factor_id": "MNT",
+      "factor_role": "PRIMARY",
+      "detail": "機器の保守空間確保",
+      "source_event_id": "E2"
+    }
+  ],
+  "ACTIONS": [],
+  "REVIEW_RUNS": [
+    {
+      "project_id": "DEMO-B",
+      "review_id": "RV1",
+      "as_of": "2026-12-20",
+      "master_revision": "2026-12-20.initial",
+      "master_count": "772",
+      "reviewed_master_count": "1",
+      "source_scope": "架空例のみ",
+      "coverage_limitations": "771件未処理"
+    }
+  ],
+  "COVERAGE": [
+    {
+      "project_id": "DEMO-B",
+      "review_id": "RV1",
+      "master_id": "ARC-03-04",
+      "scope_id": "ROOM-1",
+      "item_id": "IT1",
+      "applicability": "POSSIBLE",
+      "record_state": "UNKNOWN",
+      "discussion_state": "UNKNOWN",
+      "decision_state": "UNKNOWN",
+      "approval_state": "UNKNOWN",
+      "verification_state": "UNKNOWN",
+      "evidence_ref": "",
+      "reason": "資料未取得",
+      "reviewed_at": "2026-12-20"
+    }
+  ],
+  "PROPOSALS": [
+    {
+      "project_id": "DEMO-B",
+      "proposal_id": "P1",
+      "review_id": "RV1",
+      "master_id": "ARC-03-04",
+      "issue_id": "",
+      "scope_id": "ROOM-1",
+      "priority": "UNKNOWN",
+      "proposal_type": "INPUT_GAP",
+      "inference_reason": "保管高さと設備納まりを確認する必要がある可能性",
+      "missing_information": "ラック等の使用計画",
+      "proposed_question_or_task": "保管方式及び必要有効高さの確認",
+      "proposed_recipient": "運営者（候補）",
+      "proposed_timing": "",
+      "source_ref": "DEMO:master ARC-03-04",
+      "proposal_state": "SUGGESTED"
+    }
+  ],
+  "KNOWLEDGE": [
+    {
+      "knowledge_id": "K1",
+      "title": "設備上部の保守空間から天井高さを検討",
+      "lesson": "機器高さだけでなく保守・設備納まりの条件を確認する。",
+      "applicability": "設備を設置する空間で保守作業が必要な場合",
+      "limitations": "必要寸法は機器仕様・用途・構造ごとに異なる。検証未確認。",
+      "verification_status": "UNVERIFIED",
+      "review_status": "CANDIDATE",
+      "reusable_scope": "架空例のみ",
+      "reviewer": "",
+      "reviewed_at": "",
+      "revision": "1"
+    }
+  ],
+  "KNOWLEDGE_MASTER_LINKS": [
+    {
+      "knowledge_id": "K1",
+      "master_id": "ARC-03-04"
+    }
+  ],
+  "KNOWLEDGE_EVIDENCE": [
+    {
+      "knowledge_id": "K1",
+      "project_id": "DEMO-A",
+      "evidence_id": "KE1",
+      "issue_id": "I1",
+      "decision_id": "D1",
+      "event_id": "E2",
+      "evidence_role": "SUPPORT",
+      "source_ref": "DEMO:E2",
+      "applicability_note": "架空事例・未検証"
+    }
+  ],
+  "MASTER_CHANGE_PROPOSALS": []
+}
