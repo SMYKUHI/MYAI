@@ -1,0 +1,496 @@
+{
+  "version": "1.0",
+  "notes": [
+    "Titleは特記の一意キー。SharePoint既定のCreated/Modified/Author/Editor/IDも使用。",
+    "複数権限範囲を1台帳に混在させない。",
+    "MYAI_ApprovalsのTitleはjob_id、JobIdと一致させる。",
+    "MYAI_Recordsは本構成のFK照合・差分検証に必須。ProjectIdは知識系行も成果案件。"
+  ],
+  "lists": {
+    "MYAI_Projects": {
+      "purpose": "案件登録・許可範囲。管理者のみ更新。",
+      "fields": [
+        {
+          "internal_name": "Title",
+          "type": "Text",
+          "required": true,
+          "unique": true,
+          "indexed": true
+        },
+        {
+          "internal_name": "ProjectName",
+          "type": "Text",
+          "required": false,
+          "unique": false,
+          "indexed": false
+        },
+        {
+          "internal_name": "InputTeamId",
+          "type": "Text",
+          "required": false,
+          "unique": false,
+          "indexed": false
+        },
+        {
+          "internal_name": "InputChannelId",
+          "type": "Text",
+          "required": false,
+          "unique": false,
+          "indexed": false
+        },
+        {
+          "internal_name": "SiteAddress",
+          "type": "Text",
+          "required": false,
+          "unique": false,
+          "indexed": false
+        },
+        {
+          "internal_name": "ReadyFolder",
+          "type": "Text",
+          "required": false,
+          "unique": false,
+          "indexed": false
+        },
+        {
+          "internal_name": "Active",
+          "type": "Boolean",
+          "required": true,
+          "unique": false,
+          "indexed": false
+        },
+        {
+          "internal_name": "AllowedSubmitters",
+          "type": "PersonMulti",
+          "required": true,
+          "unique": false,
+          "indexed": false
+        },
+        {
+          "internal_name": "Reviewers",
+          "type": "PersonMulti",
+          "required": true,
+          "unique": false,
+          "indexed": false
+        }
+      ]
+    },
+    "MYAI_Jobs": {
+      "purpose": "受付と確定状態。Title=JobId。受付は作成のみ、状態更新はF03のみ。",
+      "fields": [
+        {
+          "internal_name": "Title",
+          "type": "Text",
+          "required": true,
+          "unique": true,
+          "indexed": true
+        },
+        {
+          "internal_name": "RequestKey",
+          "type": "Text",
+          "required": true,
+          "unique": true,
+          "indexed": true
+        },
+        {
+          "internal_name": "ProjectId",
+          "type": "Text",
+          "required": true,
+          "unique": false,
+          "indexed": true
+        },
+        {
+          "internal_name": "Origin",
+          "type": "Choice",
+          "required": true,
+          "unique": false,
+          "indexed": true,
+          "choices": [
+            "TEAMS",
+            "FOLDER",
+            "RECONCILE"
+          ]
+        },
+        {
+          "internal_name": "TaskType",
+          "type": "Choice",
+          "required": false,
+          "unique": false,
+          "indexed": true,
+          "choices": [
+            "MINUTES",
+            "REVIEW",
+            "KNOWLEDGE"
+          ]
+        },
+        {
+          "internal_name": "Status",
+          "type": "Choice",
+          "required": true,
+          "unique": false,
+          "indexed": true,
+          "choices": [
+            "WAITING_FILE",
+            "REVIEW_REQUIRED",
+            "COMMITTED",
+            "INVALID",
+            "CONFLICT",
+            "REJECTED",
+            "ERROR"
+          ]
+        },
+        {
+          "internal_name": "SourceMessageId",
+          "type": "Text",
+          "required": false,
+          "unique": false,
+          "indexed": false
+        },
+        {
+          "internal_name": "FileIdentifier",
+          "type": "Text",
+          "required": false,
+          "unique": false,
+          "indexed": false
+        },
+        {
+          "internal_name": "BaseCommitId",
+          "type": "Text",
+          "required": false,
+          "unique": false,
+          "indexed": false
+        },
+        {
+          "internal_name": "SnapshotIdentifier",
+          "type": "Text",
+          "required": false,
+          "unique": false,
+          "indexed": false
+        },
+        {
+          "internal_name": "CommittedIdentifier",
+          "type": "Text",
+          "required": false,
+          "unique": false,
+          "indexed": false
+        },
+        {
+          "internal_name": "LastRunId",
+          "type": "Text",
+          "required": false,
+          "unique": false,
+          "indexed": false
+        },
+        {
+          "internal_name": "ErrorCode",
+          "type": "Text",
+          "required": false,
+          "unique": false,
+          "indexed": false
+        },
+        {
+          "internal_name": "CommitSeq",
+          "type": "Number",
+          "required": false,
+          "unique": false,
+          "indexed": true
+        },
+        {
+          "internal_name": "ProjectionState",
+          "type": "Choice",
+          "required": false,
+          "unique": false,
+          "indexed": true,
+          "choices": [
+            "PENDING",
+            "DONE",
+            "FAILED"
+          ]
+        },
+        {
+          "internal_name": "ValidatedAt",
+          "type": "DateTime",
+          "required": false,
+          "unique": false,
+          "indexed": false
+        },
+        {
+          "internal_name": "CommittedAt",
+          "type": "DateTime",
+          "required": false,
+          "unique": false,
+          "indexed": false
+        },
+        {
+          "internal_name": "RetryCount",
+          "type": "Number",
+          "required": false,
+          "unique": false,
+          "indexed": false
+        },
+        {
+          "internal_name": "ErrorDetail",
+          "type": "Note",
+          "required": false,
+          "unique": false,
+          "indexed": false
+        },
+        {
+          "internal_name": "Summary",
+          "type": "Note",
+          "required": false,
+          "unique": false,
+          "indexed": false
+        },
+        {
+          "internal_name": "NextCheckAt",
+          "type": "DateTime",
+          "required": false,
+          "unique": false,
+          "indexed": true
+        }
+      ]
+    },
+    "MYAI_Approvals": {
+      "purpose": "審査者本人が新規登録。Created Byで権限検証、編集・削除を制限。",
+      "fields": [
+        {
+          "internal_name": "Title",
+          "type": "Text",
+          "required": true,
+          "unique": true,
+          "indexed": true
+        },
+        {
+          "internal_name": "JobId",
+          "type": "Text",
+          "required": true,
+          "unique": false,
+          "indexed": true
+        },
+        {
+          "internal_name": "SnapshotIdentifier",
+          "type": "Text",
+          "required": true,
+          "unique": false,
+          "indexed": false
+        },
+        {
+          "internal_name": "Decision",
+          "type": "Choice",
+          "required": true,
+          "unique": false,
+          "indexed": true,
+          "choices": [
+            "APPROVE",
+            "REJECT"
+          ]
+        },
+        {
+          "internal_name": "Comment",
+          "type": "Note",
+          "required": true,
+          "unique": false,
+          "indexed": false
+        }
+      ]
+    },
+    "MYAI_Records": {
+      "purpose": "確定済現況の投影。F03のみ書込。Title=RecordKey。",
+      "fields": [
+        {
+          "internal_name": "Title",
+          "type": "Text",
+          "required": true,
+          "unique": true,
+          "indexed": true
+        },
+        {
+          "internal_name": "ProjectId",
+          "type": "Text",
+          "required": true,
+          "unique": false,
+          "indexed": true
+        },
+        {
+          "internal_name": "TableName",
+          "type": "Text",
+          "required": true,
+          "unique": false,
+          "indexed": true
+        },
+        {
+          "internal_name": "PayloadJson",
+          "type": "Note",
+          "required": true,
+          "unique": false,
+          "indexed": false
+        },
+        {
+          "internal_name": "LastCommitSeq",
+          "type": "Number",
+          "required": true,
+          "unique": false,
+          "indexed": false
+        },
+        {
+          "internal_name": "LastJobId",
+          "type": "Text",
+          "required": true,
+          "unique": false,
+          "indexed": false
+        }
+      ]
+    },
+    "MYAI_Notifications": {
+      "purpose": "Title=NotificationKey。F05のみ更新。",
+      "fields": [
+        {
+          "internal_name": "Title",
+          "type": "Text",
+          "required": true,
+          "unique": true,
+          "indexed": true
+        },
+        {
+          "internal_name": "JobId",
+          "type": "Text",
+          "required": true,
+          "unique": false,
+          "indexed": true
+        },
+        {
+          "internal_name": "JobStatus",
+          "type": "Text",
+          "required": true,
+          "unique": false,
+          "indexed": false
+        },
+        {
+          "internal_name": "State",
+          "type": "Choice",
+          "required": true,
+          "unique": false,
+          "indexed": true,
+          "choices": [
+            "PENDING",
+            "SENT",
+            "FAILED"
+          ]
+        },
+        {
+          "internal_name": "SentAt",
+          "type": "DateTime",
+          "required": false,
+          "unique": false,
+          "indexed": false
+        },
+        {
+          "internal_name": "RetryCount",
+          "type": "Number",
+          "required": false,
+          "unique": false,
+          "indexed": false
+        },
+        {
+          "internal_name": "ErrorDetail",
+          "type": "Note",
+          "required": false,
+          "unique": false,
+          "indexed": false
+        }
+      ]
+    },
+    "MYAI_IntakeErrors": {
+      "purpose": "受付・保守の異常。Title=一意イベントキー。機密本文は記録しない。",
+      "fields": [
+        {
+          "internal_name": "Title",
+          "type": "Text",
+          "required": true,
+          "unique": true,
+          "indexed": true
+        },
+        {
+          "internal_name": "Origin",
+          "type": "Text",
+          "required": false,
+          "unique": false,
+          "indexed": false
+        },
+        {
+          "internal_name": "FileIdentifier",
+          "type": "Text",
+          "required": false,
+          "unique": false,
+          "indexed": false
+        },
+        {
+          "internal_name": "SourceMessageId",
+          "type": "Text",
+          "required": false,
+          "unique": false,
+          "indexed": false
+        },
+        {
+          "internal_name": "Version",
+          "type": "Text",
+          "required": false,
+          "unique": false,
+          "indexed": false
+        },
+        {
+          "internal_name": "ErrorCode",
+          "type": "Text",
+          "required": false,
+          "unique": false,
+          "indexed": false
+        },
+        {
+          "internal_name": "Detail",
+          "type": "Note",
+          "required": false,
+          "unique": false,
+          "indexed": false
+        }
+      ]
+    },
+    "MYAI_MasterIds": {
+      "purpose": "MasterIdとFactorIdを改訂別に照合する読み取り専用インデックス。Title=改訂:種類:ID。",
+      "fields": [
+        {
+          "internal_name": "Title",
+          "type": "Text",
+          "required": true,
+          "unique": true,
+          "indexed": true
+        },
+        {
+          "internal_name": "MasterRevision",
+          "type": "Text",
+          "required": true,
+          "unique": false,
+          "indexed": true
+        },
+        {
+          "internal_name": "Kind",
+          "type": "Choice",
+          "required": true,
+          "unique": false,
+          "indexed": true,
+          "choices": [
+            "MASTER",
+            "FACTOR_MASTER"
+          ]
+        },
+        {
+          "internal_name": "MasterId",
+          "type": "Text",
+          "required": true,
+          "unique": false,
+          "indexed": true
+        }
+      ]
+    }
+  }
+}

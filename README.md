@@ -35,3 +35,6 @@
 
 ### 検証
 Python 3で `python tools/validate.py` を実行する。検証は構造・参照整合性の基本チェックであり、建築法令適合や設計完了を保証しない。マスターの各項目と法令条文の照合及びCopilot・Power Automate実動作は未検証。
+
+### Power Automate連携（設計）
+[automation/README.md](automation/README.md) — Teams新規投稿またはSharePointのReadyフォルダ作成を起点とする疑似自立型エージェントのフロー仕様。Power AutomateからCopilotは呼び出さない。結果JSON契約、Copilot出力スキル、SharePoint台帳定義、フロー構築手順、受入試験を収録。実フローはテナント内で手動構築・試験する。

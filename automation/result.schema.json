@@ -1,0 +1,1513 @@
+{
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "enum": [
+        "1.0.0"
+      ]
+    },
+    "master_revision": {
+      "type": "string",
+      "enum": [
+        "2026-12-20.initial"
+      ]
+    },
+    "job_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "project_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "task_type": {
+      "type": "string",
+      "enum": [
+        "MINUTES",
+        "REVIEW",
+        "KNOWLEDGE"
+      ]
+    },
+    "base_commit_id": {
+      "type": "string",
+      "pattern": "^$|^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "created_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "summary": {
+      "type": "string"
+    },
+    "tables": {
+      "type": "object",
+      "properties": {
+        "LOCATIONS": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "project_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "scope_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "parent_scope_id": {
+                "type": "string"
+              },
+              "scope_type": {
+                "type": "string",
+                "minLength": 1,
+                "enum": [
+                  "PROJECT",
+                  "SITE",
+                  "BUILDING",
+                  "FLOOR",
+                  "ROOM",
+                  "ZONE",
+                  "SYSTEM",
+                  "EQUIPMENT",
+                  "COMPONENT",
+                  "UNKNOWN"
+                ]
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "location_note": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "project_id",
+              "scope_id",
+              "parent_scope_id",
+              "scope_type",
+              "name",
+              "location_note"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "SOURCES": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "project_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "source_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "source_type": {
+                "type": "string",
+                "minLength": 1,
+                "enum": [
+                  "MINUTES",
+                  "EMAIL",
+                  "CHAT",
+                  "TRANSCRIPT",
+                  "DRAWING",
+                  "SPECIFICATION",
+                  "CALCULATION",
+                  "ADMIN_RECORD",
+                  "OTHER"
+                ]
+              },
+              "source_date": {
+                "type": "string"
+              },
+              "author": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1
+              },
+              "source_ref": {
+                "type": "string"
+              },
+              "revision": {
+                "type": "string"
+              },
+              "access_state": {
+                "type": "string",
+                "minLength": 1,
+                "enum": [
+                  "RETRIEVED",
+                  "INACCESSIBLE",
+                  "NOT_SEARCHED",
+                  "PARTIAL",
+                  "UNKNOWN"
+                ]
+              },
+              "visibility": {
+                "type": "string",
+                "minLength": 1,
+                "enum": [
+                  "INTERNAL",
+                  "EXTERNAL",
+                  "UNKNOWN"
+                ]
+              }
+            },
+            "required": [
+              "project_id",
+              "source_id",
+              "source_type",
+              "source_date",
+              "author",
+              "title",
+              "source_ref",
+              "revision",
+              "access_state",
+              "visibility"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "MEETINGS": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "project_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "meeting_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "meeting_date": {
+                "type": "string"
+              },
+              "meeting_title": {
+                "type": "string"
+              },
+              "revision": {
+                "type": "string"
+              },
+              "document_status": {
+                "type": "string",
+                "enum": [
+                  "DRAFT",
+                  "ISSUED",
+                  "CONFIRMED",
+                  "UNKNOWN",
+                  ""
+                ]
+              },
+              "source_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "project_id",
+              "meeting_id",
+              "meeting_date",
+              "meeting_title",
+              "revision",
+              "document_status",
+              "source_id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "PROJECT_ITEMS": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "project_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "item_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "master_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "scope_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "item_title": {
+                "type": "string",
+                "minLength": 1
+              },
+              "applicability": {
+                "type": "string",
+                "minLength": 1,
+                "enum": [
+                  "APPLICABLE",
+                  "POSSIBLE",
+                  "NOT_APPLICABLE",
+                  "UNKNOWN"
+                ]
+              },
+              "applicability_reason": {
+                "type": "string"
+              },
+              "applicability_event_id": {
+                "type": "string"
+              },
+              "current_value": {
+                "type": "string"
+              },
+              "unit": {
+                "type": "string"
+              },
+              "decision_state": {
+                "type": "string",
+                "minLength": 1,
+                "enum": [
+                  "UNDECIDED",
+                  "PROVISIONAL",
+                  "CONDITIONAL",
+                  "DECIDED",
+                  "REOPENED",
+                  "CANCELLED",
+                  "UNKNOWN"
+                ]
+              },
+              "approval_state": {
+                "type": "string",
+                "minLength": 1,
+                "enum": [
+                  "NOT_REQUIRED",
+                  "NOT_REQUESTED",
+                  "REQUESTED",
+                  "CONDITIONAL",
+                  "APPROVED",
+                  "REJECTED",
+                  "UNKNOWN"
+                ]
+              },
+              "verification_state": {
+                "type": "string",
+                "minLength": 1,
+                "enum": [
+                  "NOT_REQUIRED",
+                  "NOT_STARTED",
+                  "IN_PROGRESS",
+                  "VERIFIED",
+                  "FAILED",
+                  "UNKNOWN"
+                ]
+              },
+              "decision_event_id": {
+                "type": "string"
+              },
+              "approval_event_id": {
+                "type": "string"
+              },
+              "verification_event_id": {
+                "type": "string"
+              },
+              "latest_event_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "project_id",
+              "item_id",
+              "master_id",
+              "scope_id",
+              "item_title",
+              "applicability",
+              "applicability_reason",
+              "applicability_event_id",
+              "current_value",
+              "unit",
+              "decision_state",
+              "approval_state",
+              "verification_state",
+              "decision_event_id",
+              "approval_event_id",
+              "verification_event_id",
+              "latest_event_id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "ISSUES": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "project_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "issue_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1
+              },
+              "discipline": {
+                "type": "string"
+              },
+              "scope_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "primary_item_id": {
+                "type": "string"
+              },
+              "first_meeting_id": {
+                "type": "string"
+              },
+              "issue_state": {
+                "type": "string",
+                "minLength": 1,
+                "enum": [
+                  "OPEN",
+                  "IN_REVIEW",
+                  "WAITING",
+                  "PROVISIONAL",
+                  "DECIDED",
+                  "ON_HOLD",
+                  "CLOSED",
+                  "CANCELLED",
+                  "UNKNOWN"
+                ]
+              },
+              "latest_event_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "project_id",
+              "issue_id",
+              "title",
+              "discipline",
+              "scope_id",
+              "primary_item_id",
+              "first_meeting_id",
+              "issue_state",
+              "latest_event_id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "ISSUE_ITEM_LINKS": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "project_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "issue_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "item_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "relation_type": {
+                "type": "string",
+                "minLength": 1,
+                "enum": [
+                  "PRIMARY",
+                  "RELATED"
+                ]
+              },
+              "source_id": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "project_id",
+              "issue_id",
+              "item_id",
+              "relation_type",
+              "source_id",
+              "reason"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "EVENTS": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "project_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "event_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "meeting_id": {
+                "type": "string"
+              },
+              "source_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "issue_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "event_date": {
+                "type": "string"
+              },
+              "event_order": {
+                "type": "string"
+              },
+              "event_type": {
+                "type": "string",
+                "minLength": 1,
+                "enum": [
+                  "REQUEST",
+                  "PROPOSAL",
+                  "EXPLANATION",
+                  "QUESTION",
+                  "REPLY",
+                  "OPINION",
+                  "CHECK",
+                  "TASK_REQUEST",
+                  "TASK_AGREED",
+                  "REVIEW",
+                  "DECISION",
+                  "APPROVAL",
+                  "ACKNOWLEDGEMENT",
+                  "CONSENT",
+                  "AGREEMENT",
+                  "CHANGE",
+                  "HOLD",
+                  "TASK_UPDATE",
+                  "TASK_DONE",
+                  "CLOSE",
+                  "REOPEN",
+                  "CORRECTION",
+                  "OTHER"
+                ]
+              },
+              "actor": {
+                "type": "string"
+              },
+              "content": {
+                "type": "string",
+                "minLength": 1
+              },
+              "before_value": {
+                "type": "string"
+              },
+              "after_value": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              },
+              "condition": {
+                "type": "string"
+              },
+              "state_after": {
+                "type": "string",
+                "enum": [
+                  "OPEN",
+                  "IN_REVIEW",
+                  "WAITING",
+                  "PROVISIONAL",
+                  "DECIDED",
+                  "ON_HOLD",
+                  "CLOSED",
+                  "CANCELLED",
+                  "UNKNOWN",
+                  ""
+                ]
+              },
+              "related_action_id": {
+                "type": "string"
+              },
+              "source_ref": {
+                "type": "string",
+                "minLength": 1
+              },
+              "supersedes_event_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "project_id",
+              "event_id",
+              "meeting_id",
+              "source_id",
+              "issue_id",
+              "event_date",
+              "event_order",
+              "event_type",
+              "actor",
+              "content",
+              "before_value",
+              "after_value",
+              "reason",
+              "condition",
+              "state_after",
+              "related_action_id",
+              "source_ref",
+              "supersedes_event_id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "EVENT_SOURCES": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "project_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "event_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "source_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "source_ref": {
+                "type": "string",
+                "minLength": 1
+              },
+              "evidence_role": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "project_id",
+              "event_id",
+              "source_id",
+              "source_ref",
+              "evidence_role"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "REQUIREMENTS": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "project_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "requirement_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "issue_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "requirement_type": {
+                "type": "string",
+                "minLength": 1,
+                "enum": [
+                  "REQUIREMENT",
+                  "CONSTRAINT",
+                  "CRITERION"
+                ]
+              },
+              "content": {
+                "type": "string",
+                "minLength": 1
+              },
+              "value": {
+                "type": "string"
+              },
+              "unit": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "PROPOSED",
+                  "CONFIRMED",
+                  "SUPERSEDED",
+                  "UNKNOWN",
+                  ""
+                ]
+              },
+              "source_event_id": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "project_id",
+              "requirement_id",
+              "issue_id",
+              "requirement_type",
+              "content",
+              "value",
+              "unit",
+              "status",
+              "source_event_id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "OPTIONS": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "project_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "option_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "issue_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": {
+                "type": "string"
+              },
+              "option_state": {
+                "type": "string",
+                "enum": [
+                  "PROPOSED",
+                  "REVIEWING",
+                  "ADOPTED",
+                  "REJECTED",
+                  "WITHDRAWN",
+                  "UNKNOWN",
+                  ""
+                ]
+              },
+              "source_event_id": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "project_id",
+              "option_id",
+              "issue_id",
+              "title",
+              "description",
+              "option_state",
+              "source_event_id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "EVALUATIONS": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "project_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "evaluation_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "option_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "criterion": {
+                "type": "string",
+                "minLength": 1
+              },
+              "requirement_id": {
+                "type": "string"
+              },
+              "result": {
+                "type": "string",
+                "minLength": 1
+              },
+              "rationale": {
+                "type": "string"
+              },
+              "source_event_id": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "project_id",
+              "evaluation_id",
+              "option_id",
+              "criterion",
+              "requirement_id",
+              "result",
+              "rationale",
+              "source_event_id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "DECISIONS": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "project_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "decision_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "issue_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "decision_event_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "decision_date": {
+                "type": "string"
+              },
+              "decision_state": {
+                "type": "string",
+                "minLength": 1,
+                "enum": [
+                  "PROVISIONAL",
+                  "CONDITIONAL",
+                  "DECIDED",
+                  "CANCELLED"
+                ]
+              },
+              "selected_option_id": {
+                "type": "string"
+              },
+              "outcome": {
+                "type": "string",
+                "minLength": 1
+              },
+              "adoption_reason": {
+                "type": "string"
+              },
+              "decision_maker": {
+                "type": "string"
+              },
+              "approval_scope": {
+                "type": "string"
+              },
+              "condition": {
+                "type": "string"
+              },
+              "supersedes_decision_id": {
+                "type": "string"
+              },
+              "verification_result": {
+                "type": "string"
+              },
+              "verification_event_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "project_id",
+              "decision_id",
+              "issue_id",
+              "decision_event_id",
+              "decision_date",
+              "decision_state",
+              "selected_option_id",
+              "outcome",
+              "adoption_reason",
+              "decision_maker",
+              "approval_scope",
+              "condition",
+              "supersedes_decision_id",
+              "verification_result",
+              "verification_event_id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "DECISION_OPTION_RESULTS": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "project_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "decision_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "option_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "disposition": {
+                "type": "string",
+                "minLength": 1,
+                "enum": [
+                  "ADOPTED",
+                  "REJECTED",
+                  "HOLD",
+                  "UNKNOWN"
+                ]
+              },
+              "reason": {
+                "type": "string"
+              },
+              "source_event_id": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "project_id",
+              "decision_id",
+              "option_id",
+              "disposition",
+              "reason",
+              "source_event_id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "DECISION_FACTORS": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "project_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "decision_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "factor_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "factor_role": {
+                "type": "string",
+                "enum": [
+                  "PRIMARY",
+                  "SECONDARY",
+                  "UNKNOWN",
+                  ""
+                ]
+              },
+              "detail": {
+                "type": "string",
+                "minLength": 1
+              },
+              "source_event_id": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "project_id",
+              "decision_id",
+              "factor_id",
+              "factor_role",
+              "detail",
+              "source_event_id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "ACTIONS": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "project_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "action_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "issue_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "created_meeting_id": {
+                "type": "string"
+              },
+              "task": {
+                "type": "string",
+                "minLength": 1
+              },
+              "owner": {
+                "type": "string"
+              },
+              "due_date": {
+                "type": "string"
+              },
+              "due_type": {
+                "type": "string",
+                "enum": [
+                  "AGREED",
+                  "REQUESTED",
+                  "TARGET",
+                  "PLANNED",
+                  "UNKNOWN",
+                  ""
+                ]
+              },
+              "action_state": {
+                "type": "string",
+                "minLength": 1,
+                "enum": [
+                  "REQUESTED",
+                  "AGREED",
+                  "IN_PROGRESS",
+                  "WAITING",
+                  "DONE",
+                  "ON_HOLD",
+                  "CANCELLED",
+                  "UNKNOWN"
+                ]
+              },
+              "latest_event_id": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "project_id",
+              "action_id",
+              "issue_id",
+              "created_meeting_id",
+              "task",
+              "owner",
+              "due_date",
+              "due_type",
+              "action_state",
+              "latest_event_id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "REVIEW_RUNS": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "project_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "review_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "as_of": {
+                "type": "string"
+              },
+              "master_revision": {
+                "type": "string"
+              },
+              "master_count": {
+                "type": "string"
+              },
+              "reviewed_master_count": {
+                "type": "string"
+              },
+              "source_scope": {
+                "type": "string"
+              },
+              "coverage_limitations": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "project_id",
+              "review_id",
+              "as_of",
+              "master_revision",
+              "master_count",
+              "reviewed_master_count",
+              "source_scope",
+              "coverage_limitations"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "COVERAGE": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "project_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "review_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "master_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "scope_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "item_id": {
+                "type": "string"
+              },
+              "applicability": {
+                "type": "string",
+                "minLength": 1,
+                "enum": [
+                  "APPLICABLE",
+                  "POSSIBLE",
+                  "NOT_APPLICABLE",
+                  "UNKNOWN"
+                ]
+              },
+              "record_state": {
+                "type": "string",
+                "minLength": 1,
+                "enum": [
+                  "FOUND",
+                  "NOT_FOUND",
+                  "UNKNOWN"
+                ]
+              },
+              "discussion_state": {
+                "type": "string",
+                "minLength": 1,
+                "enum": [
+                  "DISCUSSED",
+                  "NOT_DISCUSSED",
+                  "UNKNOWN"
+                ]
+              },
+              "decision_state": {
+                "type": "string",
+                "minLength": 1,
+                "enum": [
+                  "UNDECIDED",
+                  "PROVISIONAL",
+                  "CONDITIONAL",
+                  "DECIDED",
+                  "REOPENED",
+                  "CANCELLED",
+                  "UNKNOWN"
+                ]
+              },
+              "approval_state": {
+                "type": "string",
+                "minLength": 1,
+                "enum": [
+                  "NOT_REQUIRED",
+                  "NOT_REQUESTED",
+                  "REQUESTED",
+                  "CONDITIONAL",
+                  "APPROVED",
+                  "REJECTED",
+                  "UNKNOWN"
+                ]
+              },
+              "verification_state": {
+                "type": "string",
+                "minLength": 1,
+                "enum": [
+                  "NOT_REQUIRED",
+                  "NOT_STARTED",
+                  "IN_PROGRESS",
+                  "VERIFIED",
+                  "FAILED",
+                  "UNKNOWN"
+                ]
+              },
+              "evidence_ref": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              },
+              "reviewed_at": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "project_id",
+              "review_id",
+              "master_id",
+              "scope_id",
+              "item_id",
+              "applicability",
+              "record_state",
+              "discussion_state",
+              "decision_state",
+              "approval_state",
+              "verification_state",
+              "evidence_ref",
+              "reason",
+              "reviewed_at"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "PROPOSALS": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "project_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "proposal_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "review_id": {
+                "type": "string"
+              },
+              "master_id": {
+                "type": "string"
+              },
+              "issue_id": {
+                "type": "string"
+              },
+              "scope_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "priority": {
+                "type": "string",
+                "enum": [
+                  "A",
+                  "B",
+                  "C",
+                  "UNKNOWN",
+                  ""
+                ]
+              },
+              "proposal_type": {
+                "type": "string",
+                "enum": [
+                  "MISSING_CHECK",
+                  "INPUT_GAP",
+                  "IMPACT",
+                  "CONFLICT",
+                  "APPROVAL_GAP",
+                  "VERIFICATION_GAP",
+                  "SCHEDULE_RISK",
+                  "LATENT",
+                  "OTHER",
+                  ""
+                ]
+              },
+              "inference_reason": {
+                "type": "string",
+                "minLength": 1
+              },
+              "missing_information": {
+                "type": "string"
+              },
+              "proposed_question_or_task": {
+                "type": "string",
+                "minLength": 1
+              },
+              "proposed_recipient": {
+                "type": "string"
+              },
+              "proposed_timing": {
+                "type": "string"
+              },
+              "source_ref": {
+                "type": "string"
+              },
+              "proposal_state": {
+                "type": "string",
+                "minLength": 1,
+                "enum": [
+                  "SUGGESTED",
+                  "ACCEPTED_FOR_REVIEW",
+                  "DISMISSED",
+                  "SUPERSEDED"
+                ]
+              }
+            },
+            "required": [
+              "project_id",
+              "proposal_id",
+              "review_id",
+              "master_id",
+              "issue_id",
+              "scope_id",
+              "priority",
+              "proposal_type",
+              "inference_reason",
+              "missing_information",
+              "proposed_question_or_task",
+              "proposed_recipient",
+              "proposed_timing",
+              "source_ref",
+              "proposal_state"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "KNOWLEDGE": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "knowledge_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1
+              },
+              "lesson": {
+                "type": "string",
+                "minLength": 1
+              },
+              "applicability": {
+                "type": "string",
+                "minLength": 1
+              },
+              "limitations": {
+                "type": "string",
+                "minLength": 1
+              },
+              "verification_status": {
+                "type": "string",
+                "minLength": 1,
+                "enum": [
+                  "UNVERIFIED",
+                  "PARTIAL"
+                ]
+              },
+              "review_status": {
+                "type": "string",
+                "minLength": 1,
+                "enum": [
+                  "CANDIDATE"
+                ]
+              },
+              "reusable_scope": {
+                "type": "string"
+              },
+              "reviewer": {
+                "type": "string"
+              },
+              "reviewed_at": {
+                "type": "string"
+              },
+              "revision": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "knowledge_id",
+              "title",
+              "lesson",
+              "applicability",
+              "limitations",
+              "verification_status",
+              "review_status",
+              "reusable_scope",
+              "reviewer",
+              "reviewed_at",
+              "revision"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "KNOWLEDGE_MASTER_LINKS": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "knowledge_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "master_id": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "knowledge_id",
+              "master_id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "KNOWLEDGE_EVIDENCE": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "knowledge_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "project_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "evidence_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "issue_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "decision_id": {
+                "type": "string"
+              },
+              "event_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "evidence_role": {
+                "type": "string",
+                "minLength": 1,
+                "enum": [
+                  "SUPPORT",
+                  "CONTRADICT",
+                  "LIMITATION",
+                  "OUTCOME"
+                ]
+              },
+              "source_ref": {
+                "type": "string",
+                "minLength": 1
+              },
+              "applicability_note": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "knowledge_id",
+              "project_id",
+              "evidence_id",
+              "issue_id",
+              "decision_id",
+              "event_id",
+              "evidence_role",
+              "source_ref",
+              "applicability_note"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "MASTER_CHANGE_PROPOSALS": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "change_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "project_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "issue_id": {
+                "type": "string"
+              },
+              "master_id": {
+                "type": "string"
+              },
+              "proposed_change": {
+                "type": "string",
+                "minLength": 1
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              },
+              "source_ref": {
+                "type": "string"
+              },
+              "review_status": {
+                "type": "string",
+                "minLength": 1,
+                "enum": [
+                  "CANDIDATE"
+                ]
+              }
+            },
+            "required": [
+              "change_id",
+              "project_id",
+              "issue_id",
+              "master_id",
+              "proposed_change",
+              "reason",
+              "source_ref",
+              "review_status"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schema_version",
+    "master_revision",
+    "job_id",
+    "project_id",
+    "task_type",
+    "base_commit_id",
+    "created_at",
+    "summary",
+    "tables"
+  ],
+  "additionalProperties": false
+}
