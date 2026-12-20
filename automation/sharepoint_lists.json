@@ -1,5 +1,5 @@
 {
-  "version": "1.0",
+  "version": "1.1",
   "notes": [
     "Titleは特記の一意キー。SharePoint既定のCreated/Modified/Author/Editor/IDも使用。",
     "複数権限範囲を1台帳に混在させない。",
@@ -25,28 +25,7 @@
           "indexed": false
         },
         {
-          "internal_name": "InputTeamId",
-          "type": "Text",
-          "required": false,
-          "unique": false,
-          "indexed": false
-        },
-        {
-          "internal_name": "InputChannelId",
-          "type": "Text",
-          "required": false,
-          "unique": false,
-          "indexed": false
-        },
-        {
           "internal_name": "SiteAddress",
-          "type": "Text",
-          "required": false,
-          "unique": false,
-          "indexed": false
-        },
-        {
-          "internal_name": "ReadyFolder",
           "type": "Text",
           "required": false,
           "unique": false,
@@ -69,6 +48,20 @@
         {
           "internal_name": "Reviewers",
           "type": "PersonMulti",
+          "required": true,
+          "unique": false,
+          "indexed": false
+        },
+        {
+          "internal_name": "SourceDriveOwner",
+          "type": "Text",
+          "required": true,
+          "unique": false,
+          "indexed": false
+        },
+        {
+          "internal_name": "SourceFolderId",
+          "type": "Text",
           "required": true,
           "unique": false,
           "indexed": false
@@ -106,8 +99,7 @@
           "unique": false,
           "indexed": true,
           "choices": [
-            "TEAMS",
-            "FOLDER",
+            "ONEDRIVE",
             "RECONCILE"
           ]
         },
@@ -138,13 +130,6 @@
             "REJECTED",
             "ERROR"
           ]
-        },
-        {
-          "internal_name": "SourceMessageId",
-          "type": "Text",
-          "required": false,
-          "unique": false,
-          "indexed": false
         },
         {
           "internal_name": "FileIdentifier",
@@ -248,6 +233,41 @@
           "required": false,
           "unique": false,
           "indexed": true
+        },
+        {
+          "internal_name": "SourceFileName",
+          "type": "Text",
+          "required": true,
+          "unique": false,
+          "indexed": false
+        },
+        {
+          "internal_name": "SourceVersion",
+          "type": "Text",
+          "required": true,
+          "unique": false,
+          "indexed": false
+        },
+        {
+          "internal_name": "SourceDriveOwner",
+          "type": "Text",
+          "required": true,
+          "unique": false,
+          "indexed": false
+        },
+        {
+          "internal_name": "SourceFolderId",
+          "type": "Text",
+          "required": true,
+          "unique": false,
+          "indexed": false
+        },
+        {
+          "internal_name": "SourceFormat",
+          "type": "Text",
+          "required": true,
+          "unique": false,
+          "indexed": false
         }
       ]
     },
@@ -342,65 +362,6 @@
         }
       ]
     },
-    "MYAI_Notifications": {
-      "purpose": "Title=NotificationKey。F05のみ更新。",
-      "fields": [
-        {
-          "internal_name": "Title",
-          "type": "Text",
-          "required": true,
-          "unique": true,
-          "indexed": true
-        },
-        {
-          "internal_name": "JobId",
-          "type": "Text",
-          "required": true,
-          "unique": false,
-          "indexed": true
-        },
-        {
-          "internal_name": "JobStatus",
-          "type": "Text",
-          "required": true,
-          "unique": false,
-          "indexed": false
-        },
-        {
-          "internal_name": "State",
-          "type": "Choice",
-          "required": true,
-          "unique": false,
-          "indexed": true,
-          "choices": [
-            "PENDING",
-            "SENT",
-            "FAILED"
-          ]
-        },
-        {
-          "internal_name": "SentAt",
-          "type": "DateTime",
-          "required": false,
-          "unique": false,
-          "indexed": false
-        },
-        {
-          "internal_name": "RetryCount",
-          "type": "Number",
-          "required": false,
-          "unique": false,
-          "indexed": false
-        },
-        {
-          "internal_name": "ErrorDetail",
-          "type": "Note",
-          "required": false,
-          "unique": false,
-          "indexed": false
-        }
-      ]
-    },
     "MYAI_IntakeErrors": {
       "purpose": "受付・保守の異常。Title=一意イベントキー。機密本文は記録しない。",
       "fields": [
@@ -420,13 +381,6 @@
         },
         {
           "internal_name": "FileIdentifier",
-          "type": "Text",
-          "required": false,
-          "unique": false,
-          "indexed": false
-        },
-        {
-          "internal_name": "SourceMessageId",
           "type": "Text",
           "required": false,
           "unique": false,
