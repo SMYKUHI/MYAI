@@ -1,70 +1,78 @@
-"""Validate common masters, template headers and example rows (stdlib only)."""
+"""Executable reference acceptance fixtures. No network or company information."""
 from pathlib import Path
-import csv
-import json
-
-root = Path(__file__).resolve().parents[1]
-schema = json.loads((root / 'schema/data_schema.json').read_text(encoding='utf-8'))
-defs = schema['tables']
-
-def read_csv(path):
-    with path.open(encoding='utf-8-sig', newline='') as f:
-        reader = csv.DictReader(f)
-        result = list(reader)
-        assert all(None not in r and None not in r.values() for r in result), path
-        return reader.fieldnames, result
-
-def key(row, columns):
-    return tuple(row.get(c, '') for c in columns)
-
-def indexed(rows, columns, name):
-    keys = [key(r, columns) for r in rows]
-    assert all(all(k) for k in keys), (name, 'empty primary key')
-    assert len(keys) == len(set(keys)), (name, 'duplicate primary key')
-    return set(keys)
-
-external = {n:read_csv(root / t['file'])[1] for n,t in schema['external_tables'].items()}
-for name, rows in external.items():
-    indexed(rows, schema['external_tables'][name]['primary_key'], name)
-master_ids = {r['master_id'] for r in external['MASTER']}
-assert len(master_ids) == 772
-for r in external['MASTER_RELATIONS']:
-    assert r['input_master_id'] in master_ids and r['dependent_master_id'] in master_ids, r
-    assert r['input_master_id'] != r['dependent_master_id'], r
-_, terms = read_csv(root / 'masters/architecture_abbreviations.csv')
-assert len(indexed(terms, ['略称'], 'abbreviation')) == 706
-for name,t in defs.items():
-    cols, rows = read_csv(root / 'templates' / (name + '.csv'))
-    assert cols == t['columns'] and not rows, (name, 'template mismatch')
-for f in (root / 'skills').glob('*.md'):
-    assert len(f.read_text(encoding='utf-8')) <= 20000, f
-
-example = json.loads((root / 'examples/sample.json').read_text(encoding='utf-8'))
-assert set(example) == set(defs)
-dataset = {**external, **example}
-for name,t in defs.items():
-    rows = dataset[name]
-    indexed(rows,t['primary_key'],name)
-    for r in rows:
-        assert set(r)==set(t['columns']), (name, 'columns')
-        assert all(r.get(k) for k in t['required']), (name, 'required',r)
-        for c,values in t['enums'].items():
-            assert not r[c] or r[c] in values, (name,c,r[c])
-        for fk in t['foreign_keys']:
-            k = key(r, fk['columns'])
-            if fk['nullable'] and not k[-1]:
-                continue
-            assert all(k), (name,'empty foreign key',fk)
-            assert k in {key(v,fk['target_columns']) for v in dataset[fk['table']]}, (name,'broken reference',fk,k)
-items = {(r['project_id'],r['item_id']):r for r in dataset['PROJECT_ITEMS']}
-assert len({(r['project_id'],r['master_id'],r['scope_id']) for r in items.values()}) == len(items)
-for issue in dataset['ISSUES']:
-    primary = [r for r in dataset['ISSUE_ITEM_LINKS'] if r['project_id']==issue['project_id'] and r['issue_id']==issue['issue_id'] and r['relation_type']=='PRIMARY']
-    assert [r['item_id'] for r in primary] == ([issue['primary_item_id']] if issue['primary_item_id'] else [])
-for row in items.values():
-    for status, values, evidence in [('applicability', ['APPLICABLE','NOT_APPLICABLE'], 'applicability_event_id'),('decision_state',['DECIDED','CONDITIONAL','PROVISIONAL'],'decision_event_id'),('approval_state',['APPROVED','REJECTED','CONDITIONAL','NOT_REQUIRED'],'approval_event_id'),('verification_state',['VERIFIED','FAILED','NOT_REQUIRED'],'verification_event_id')]:
-        if row[status] in values: assert row[evidence], (status,row)
-for r in dataset['REVIEW_RUNS']:
-    done = {v['master_id'] for v in dataset['COVERAGE'] if (v['project_id'],v['review_id'])==(r['project_id'],r['review_id'])}
-    assert int(r['master_count']) == len(master_ids) and int(r['reviewed_master_count']) == len(done)
-print(f'OK: {len(master_ids)} design items, {len(terms)} terms, {len(external["FACTOR_MASTER"])} decision factors, {len(external["MASTER_RELATIONS"])} relations, {len(defs)} tables, {sum(map(len, example.values()))} fictional records.')
+import sys,copy,csv,json
+ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/'agent/scripts'))
+from project_memory import *
+from project_memory import S
+initial=read(ROOT/'templates/project.initial.json')
+validate(initial)
+mr=initial['mr']
+def job(base,n,ops,p=1):return {'version':2,'p':p,'base':base,'mr':mr,'job':f'00000000-0000-4000-8000-{n:012d}','ops':ops}
+def add(t,row):return [1,t,row[0],row]
+def change(t,id,col,old,new,r):return [2,t,id,col,old,new,r]
+def error(fn):
+    try:fn()
+    except (ValueError,KeyError,TypeError):return
+    raise AssertionError('expected rejection')
+d1=job(0,1,[
+ add('u',[1,'発注者担当','発注者','架空組織']),
+ add('b',[1,0,'建物全体']),
+ add('s',[1,1,'2026-12-22','example:meeting-1','第1回架空会議','原文']),
+ add('i',[1,1,1,1,1,0,0,'事業目的',2,2,0,0,0]),
+ add('r',[1,0,0,0,0,1,'第1回 設計打合せ議事録\n\n']),
+ add('r',[2,1,1,1,1,1,'事業目的について説明があり、継続して検討する。\n']),
+ add('m',[1,'2026-12-22','第1回 設計打合せ','','','',[1],1,[1,2]]),
+ add('v',[1,1,1,1,'2026-12-22',1,[1,2]]),
+ add('r',[3,1,25,0,1,2,'次回、用途と事業要件の詳細を確認することを提案する。']),
+ add('n',[1,1,1,1,1,3,1]),
+])
+p1=apply_delta(initial,d1)
+d2=job(1,2,[
+ add('r',[4,1,22,1,1,1,'事業目的について説明があり、次回までに要求条件を整理する。\n']),
+ add('cr',[1,4,2]),
+ add('v',[2,1,2,2,'2026-12-22',1,[1,4]]),
+ change('m',1,8,[1,2],[1,2,4],4),
+ add('a',[1,1,1,'',0,2,4,4]),
+ [3,'n',1,[1,1,1,1,1,3,1],4],
+])
+p2=apply_delta(p1,d2,True)
+assert not p2['t']['n'] and p2['high']['n']==1
+old='第1回 設計打合せ議事録\n\n事業目的について説明があり、継続して検討する。\n'
+new='第1回 設計打合せ議事録\n\n事業目的について説明があり、次回までに要求条件を整理する。\n'
+assert restore(p2,1,1)==old and restore(p2,1,2,True)==new
+error(lambda:restore(p2,1,1,True))
+posts=pack(d2,chunk=64)
+assert unpack(posts[::-1]+posts[:1])==d2
+error(lambda:unpack(posts[:-1]))
+f=loads(posts[0]);f['data']='A'+f['data'][1:] if f['data'][0]!='A' else 'B'+f['data'][1:]
+error(lambda:unpack(posts+[dump(f)]))
+error(lambda:apply_delta(p2,d2,True))
+error(lambda:apply_delta(p1,d2,False))
+error(lambda:apply_delta(p1,job(1,3,[change('i',1,4,99,3,2)]),True))
+error(lambda:apply_delta(p1,job(1,4,[change('r',2,6,p1['t']['r'][1][6],'改変',2)]),True))
+error(lambda:apply_delta(p1,job(1,5,[[3,'r',2,p1['t']['r'][1],3]]),True))
+error(lambda:apply_delta(p1,job(1,6,[add('i',[2,999999,1,0,0,0,0,'未知',0,0,0,0,0])])))
+error(lambda:apply_delta(p1,job(1,7,[add('r',[3,1,25,0,1,2,'重複'])])))
+error(lambda:apply_delta(p1,job(1,8,[change('m',1,8,[1,2],[1,2,3],3),add('v',[2,1,2,1,'2026-12-22',1,[1,3]])]),True))
+error(lambda:apply_delta(p1,job(1,9,[change('m',1,8,[1,2],[1],2)]),True))
+error(lambda:apply_delta(p2,job(2,10,[add('n',[1,1,1,1,1,3,1])])))
+error(lambda:apply_delta(p1,job(1,11,[add('b',[2,0,'別物件'])],p=2)))
+error(lambda:loads('{"a":1,"a":2}'))
+error(lambda:apply_delta(p1,job(1,12,[add('x',[1,1,'分類','中分類','小分類','汎用項目','確認する',3,2,1])])))
+# master counts, codebook, legacy IDs, glossary and relations.
+ex=external()
+with (ROOT/'masters/master_revision.csv').open(encoding='utf-8-sig',newline='') as f: reg=list(csv.DictReader(f))
+assert len(reg)==1 and reg[0]['master_revision']==mr and int(reg[0]['master_count'])==len(ex['MASTER'])==772 and int(reg[0]['factor_count'])==len(ex['FACTOR'])==20
+with (ROOT/'masters/architecture_abbreviations.csv').open(encoding='utf-8-sig',newline='') as f: assert len(list(csv.DictReader(f)))==706
+with (ROOT/'masters/codes.csv').open(encoding='utf-8-sig',newline='') as f: codes={(r['domain'],r['code']):r['meaning'] for r in csv.DictReader(f)}
+assert codes=={(d,k):v for d,items in S['codes'].items() for k,v in items.items()}
+# Deterministic fictional examples, never use real project data.
+if '--write-examples' in sys.argv:
+    exdir=ROOT/'examples';exdir.mkdir(exist_ok=True)
+    for name,data in [('project.rev1.json',p1),('project.rev2.json',p2),('delta.01.json',d1),('delta.02.json',d2)]:
+        (exdir/name).write_text(dump(data)+'\n',encoding='utf-8')
+    (exdir/'teams.posts.jsonl').write_text('\n'.join(pack(d2))+'\n',encoding='utf-8')
+    (exdir/'minutes.rev1.txt').write_text(old,encoding='utf-8')
+    (exdir/'minutes.rev2.txt').write_text(new,encoding='utf-8')
+print('OK: 772 master items, 706 abbreviations, 20 decision factors; v2 validation, exact revisions, approval, conflicts, transport and rejection tests.')
