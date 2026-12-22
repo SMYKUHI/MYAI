@@ -1,21 +1,22 @@
 {
-  "version": "2.1.0",
-  "agent_instruction_characters": 2187,
+  "version": "3.0.0",
+  "agent_instruction_characters": 2355,
   "master_revision": "2026-12-22.v2.0",
   "skills": [
     {
       "name": "myai-source-intake",
       "canonical_source": "agent/source_intake_skill.md",
       "description": "案件識別、メール・チャット・議事録・トランスクリプト・図面等の情報収集、前回以降の変更、定期点検。",
-      "instruction_characters": 946,
+      "instruction_characters": 975,
       "zip": "dist/myai-source-intake.zip",
-      "zip_bytes": 7088,
-      "sha256": "77e652b43fe7314e32d64a81020117c27ff72a0a4742195337bd990d10b65817",
+      "zip_bytes": 8265,
+      "sha256": "3797c34fce1beb0191a4d860622c365fadab8769c2a41fecd7287acf1afc96fd",
       "files": [
         "SKILL.md",
         "resources/behavior_rule_master.csv",
         "resources/data_schema.json",
         "resources/feedback_schema.json",
+        "resources/office_schema.json",
         "resources/review_rule_master.csv",
         "resources/writing_rule_master.csv"
       ]
@@ -24,10 +25,10 @@
       "name": "myai-meeting-minutes",
       "canonical_source": "skills/meeting_minutes_skill.md",
       "description": "建築設計・工事・設備・行政協議の客先提出用議事録。行政文書風の常体、文末、敬語、合意・承認・根拠の整理。",
-      "instruction_characters": 16634,
+      "instruction_characters": 16668,
       "zip": "dist/myai-meeting-minutes.zip",
-      "zip_bytes": 58520,
-      "sha256": "ef2d8c7d9f90b189f41299d96181788e734ac4caca794b130b64ef0e98463d0c",
+      "zip_bytes": 59688,
+      "sha256": "f3752dcfebab9f43396e15c69846370c54dfe105761fdcbd8e605d9167c23b27",
       "files": [
         "SKILL.md",
         "resources/architecture_abbreviations.csv",
@@ -39,6 +40,7 @@
         "resources/feedback_schema.json",
         "resources/master_relations.csv",
         "resources/master_revision.csv",
+        "resources/office_schema.json",
         "resources/review_rule_master.csv",
         "resources/writing_rule_master.csv"
       ]
@@ -47,10 +49,10 @@
       "name": "myai-design-review",
       "canonical_source": "skills/design_review_skill.md",
       "description": "建築設計項目の全件照合、設計条件、進捗、重要な未確認項目、次回打合せ議題、矛盾・残対応・潜在論点の抽出。",
-      "instruction_characters": 1323,
+      "instruction_characters": 1335,
       "zip": "dist/myai-design-review.zip",
-      "zip_bytes": 47615,
-      "sha256": "38e10031e5a58112d880a052c2a5b7bee896e4dff69a692bcd97a746db7e81b3",
+      "zip_bytes": 48771,
+      "sha256": "c0bdb24c1879ba19b49ba8c865daa723b82c9e51d6d26c6ef403aa000c46dd92",
       "files": [
         "SKILL.md",
         "resources/architecture_abbreviations.csv",
@@ -62,6 +64,7 @@
         "resources/feedback_schema.json",
         "resources/master_relations.csv",
         "resources/master_revision.csv",
+        "resources/office_schema.json",
         "resources/review_rule_master.csv",
         "resources/writing_rule_master.csv"
       ]
@@ -70,10 +73,10 @@
       "name": "myai-knowledge-management",
       "canonical_source": "skills/knowledge_management_skill.md",
       "description": "案件横断で採用・不採用理由や意思決定要因、検証結果、反例を整理し設計知識候補を蓄積、再利用する。",
-      "instruction_characters": 987,
+      "instruction_characters": 1002,
       "zip": "dist/myai-knowledge-management.zip",
-      "zip_bytes": 47182,
-      "sha256": "0839ae7117188af8ebc0da6140fe8435a1bc7f1b2f63998d2e3585d7721d5eb6",
+      "zip_bytes": 48336,
+      "sha256": "a65eb61e587fc4857238a2c766c8f769a3f54878e46683fb4db029b8c703f2b3",
       "files": [
         "SKILL.md",
         "resources/architecture_abbreviations.csv",
@@ -85,6 +88,7 @@
         "resources/feedback_schema.json",
         "resources/master_relations.csv",
         "resources/master_revision.csv",
+        "resources/office_schema.json",
         "resources/review_rule_master.csv",
         "resources/writing_rule_master.csv"
       ]
@@ -92,11 +96,11 @@
     {
       "name": "myai-memory-dispatch",
       "canonical_source": "agent/memory_dispatch_skill.md",
-      "description": "固定Currentの版確認、差分の検証、Teams投稿、PA確定確認。",
-      "instruction_characters": 1937,
+      "description": "最新Excelの版確認、差分検証、次版生成、指定フォルダ直接保存。",
+      "instruction_characters": 1673,
       "zip": "dist/myai-memory-dispatch.zip",
-      "zip_bytes": 56181,
-      "sha256": "396d6d2df6e6d3213a2e890737b9242f6ba5272f641bac0b5fd17f072d55ddb5",
+      "zip_bytes": 63283,
+      "sha256": "68eaa260de471b1ecc3be5456055a94cf45d050c3511f05b946684fbb736a3e1",
       "files": [
         "SKILL.md",
         "resources/architecture_abbreviations.csv",
@@ -108,20 +112,22 @@
         "resources/feedback_schema.json",
         "resources/master_relations.csv",
         "resources/master_revision.csv",
+        "resources/office_schema.json",
         "resources/review_rule_master.csv",
         "resources/writing_rule_master.csv",
         "scripts/feedback_memory.py",
+        "scripts/office_memory.py",
         "scripts/project_memory.py"
       ]
     },
     {
       "name": "myai-feedback-learning",
       "canonical_source": "skills/feedback_learning_skill.md",
-      "description": "チェックバックから修正意図を理解、汎用化し既存ルールと照合、Teams差分投稿、次回適用。",
-      "instruction_characters": 2916,
+      "description": "チェックバックから修正意図を理解、汎用化し既存ルールと照合、次版Excel直接保存、次回適用。",
+      "instruction_characters": 3012,
       "zip": "dist/myai-feedback-learning.zip",
-      "zip_bytes": 57287,
-      "sha256": "e06f4f3c698f3f0306658a64aae5ada40b31beebd691712dc43174675d9e54b1",
+      "zip_bytes": 64717,
+      "sha256": "92c1a208f00f0406cec2fbd5c859b709a8dff4466c11cd7d2dd87e9242238156",
       "files": [
         "SKILL.md",
         "resources/architecture_abbreviations.csv",
@@ -133,9 +139,11 @@
         "resources/feedback_schema.json",
         "resources/master_relations.csv",
         "resources/master_revision.csv",
+        "resources/office_schema.json",
         "resources/review_rule_master.csv",
         "resources/writing_rule_master.csv",
         "scripts/feedback_memory.py",
+        "scripts/office_memory.py",
         "scripts/project_memory.py"
       ]
     }

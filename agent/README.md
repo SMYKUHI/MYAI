@@ -1,10 +1,6 @@
-# MYAI v2.1 — Agent Builder導入
-1. instructions.mdをエージェントの指示へ貼付。
-2. dist/にある6個のZIP（source-intake、meeting-minutes、design-review、knowledge-management、memory-dispatch、feedback-learning）を個別のスキルとして追加する。ZIPはエージェント全体のインポート用ではない。
-3. ナレッジには会社承認済みの物件台帳、Masters、各物件の固定Currentリンク、許可範囲内の原資料、承認済み知見庫を登録。静的同梱コピーは照合用。更新可否は実際の全文取得・最新版確認を優先する。
-4. Teams指定チャネルを用意し、automation/flow_steps.mdに従いPAを構築。受入テストが通るまでは受信のみ。PAからCopilotは起動しない。自動ファイル保存先は使用しない。
-5. starter_prompts.mdを参考に操作。定期実行可能なテナントでのみ定期点検を使用する。設定、機能、権限、実際の投稿やJSON全文参照は会社環境で検証が必要。
-編集はcanonical sourceを変更し、python agent/build_packages.pyで再生成する。指示8000字、各SKILL.md 20000字未満をビルドで確認する。
-
-## v2.0からの更新
-6つのスキルZIPと本体指示を更新。既存物件JSON・共通設計マスターはそのまま。3つの新規学習CSVは固定リンクで参照設定し、[feedback_flow.md](../automation/feedback_flow.md)の分岐を追加する。初期空ファイルで既に蓄積した学習データを上書きしない。テナント内のAutoEnabledは受入完了までfalse。
+# MYAI v3.0.0 Agent Builder導入
+1. instructions.mdを本体指示に貼付、dist/の6スキルZIPを個別登録する。
+2. initial/の6初期Excelをoperation/direct_save.mdの対応フォルダへアップロード。認可された各専用フォルダリンクをナレッジ設定。データ本体はExcel、元のCSV/JSONは変換・移行用の論理形式。
+3. コード実行機能を利用可能にし、参照元の実ファイルを取得してハッシュを確認できるか試験。Copilotから生成済みExcelが同じ指定フォルダへ直接保存できるかもテスト。利用可能なOffice機能/権限に依存し、生成＝保存ではない。
+4. operation/test_matrix.mdを通してから運用。PA・Teamsチャネル投稿は不要。直接保存不能な場合はユーザーが次版Excelをアップロードする。
+5. starter_prompts.mdを使用。編集元を変更して python agent/build_packages.py で再生成。

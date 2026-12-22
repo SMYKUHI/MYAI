@@ -1,0 +1,12 @@
+{
+  "format": 3,
+  "sheet": "DATA",
+  "columns": ["section","id","part","parts","value"],
+  "chunk_prefix": "J:",
+  "chunk_max_codepoints": 12000,
+  "kinds": ["MASTERS","REGISTRY","PROJECT","W","R","B"],
+  "meta_fields": ["format","kind","scope","rev","base","parent","job","hash"],
+  "sections": {"H":"snapshot metadata (id=0)","P":"project root without t (id=0)","t/<table>":"project row, id=first array value","R":"feedback rule row", "m/<csv-name>":"CSV header at id=0 and original row order, id=1..n","D":"transaction delta or null, id=0"},
+  "scope": {"MASTERS":[1,0],"REGISTRY":[1,0],"PROJECT":"[3,p]","W/R/B":"[1,0], [2,customer], [3,project]"},
+  "rules": ["Each snapshot is a single worksheet; signed-in platform authority is separate from content integrity.", "Each logical value is JSON in sequential J:-prefixed chunks. No formulas. Reconstruct exact UTF-8 JSON before validating.", "Hash=SHA256 of canonical UTF-8 JSON {meta without hash,records}; sort_keys=true, compact separators, ensure_ascii=false; records sorted by section then numeric id.", "New revision=base+1, parent=base snapshot hash. Genesis or authorized import has base=-1,parent empty, delta=null. Project rev matches data.rev; rule rev matches maximum row rev; existing IDs and v2 JSON structure stay unchanged.", "Snapshots are immutable by default. Multiple children of same base or multiple different hashes at same revision are conflicts, not last-writer-wins.", "No Teams or Power Automate transport. Local scripts only validate and produce office file bytes. Actual folder upload/retrieval must use authorized Copilot capability or explicit user action."]
+}
