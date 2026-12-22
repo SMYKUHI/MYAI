@@ -1,0 +1,2 @@
+id,rev,category,condition,rule,before_example,after_example,priority,state
+1,3,1,"会議時点で行為が完了している","完了した行為は、発言主体と確定度を保持しつつ完了形を使用する。","説明する。","説明した。",2,2

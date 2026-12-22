@@ -4,3 +4,5 @@
 3. 差分だけの送信、固定10進数配列、状態の最新版のみ、出典追跡、改訂版の保持。
 4. スキルZIPの登録・指示文字数、JSON全文取得、コード実行・Teams投稿の実機確認。
 5. automation/test_matrix.mdのテナント内フロー試験。参照実装の試験はpython tools/validate.py。
+
+6. フィードバック学習の受入：明示/推定、汎用化、重複・矛盾、機密、scope、旧rev、PA分岐とACK、次回適用。python tools/validate_feedback.py。会社環境はautomation/feedback_flow.mdの受入条件。

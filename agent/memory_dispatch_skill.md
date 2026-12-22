@@ -11,3 +11,6 @@ schema/data_schema.jsonのみを配列定義として参照。10進数ID、桁�
 5. 差分のUTF-8バイトを標準Base64に符号化し、最大8000文字で分割。各投稿は {"tag":"MYAI2","job":"UUID","part":1,"total":1,"bytes":123,"data":"Base64断片"} のASCII一行JSON、UTF-8 10000バイト以下。partは1始まり、bytesは符号化前の全差分バイト数。Base64は送信保護のみ。保存JSONとIDは10進法のまま。正確な符号化を行うコード実行または承認済手段がなければ投稿せず、未送信の差分を提示する。文字列を推測生成しない。
 6. 許可されたチャネルへの投稿はコードフェンス、説明文、メンション、添付を混ぜない。全part同一job/total/bytes。再送は同じjobと完全に同じ断片。元投稿を編集しない。ACK/エラーの投稿は更新データとして扱わない。
 7. PAは投稿者・チャネル認可、全断片、版、旧値、ID、参照、承認を検査し、固定Currentを更新する。投稿成功は記憶更新成功ではない。確定ACKを確認できなければ「送信済・確定未確認」。競合時は最新Currentを取得し、差分を再計算して別jobで送る。
+
+## 学習用マスターの差分（物件JSONと分離）
+チェックバック学習スキルのschema/feedback_schema.jsonを使用。対象CSVのbase=max(rev)、固定配列行。MYAI_FB2の封筒形式はMYAI2と同じだが、別タグ・ペイロード・認可・反映先。scripts/feedback_memory.pyで検証・符号化する。投稿者の権限・実際のフィードバック証拠の確認をPA側で行う。候補登録ACK（ReviewQueued）は反映済みではない。ルール確定ACK（Committed）の新revを確認。Teamsの受信でPAからCopilotを起動しない。学習CSV以外の物件記録に誤適用しない。

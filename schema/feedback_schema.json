@@ -1,0 +1,135 @@
+{
+  "version": 1,
+  "transport_tag": "MYAI_FB2",
+  "description": "チェックバックから抽象化した再利用可能なルールの差分。物件JSON v2と別トランザクション。",
+  "masters": {
+    "W": {
+      "file": "writing_rule_master.csv",
+      "categories": {
+        "1": "文末・時制",
+        "2": "敬語・文体",
+        "3": "明確さ・表現",
+        "4": "構成・体裁"
+      }
+    },
+    "R": {
+      "file": "review_rule_master.csv",
+      "categories": {
+        "1": "チェック手順・順序",
+        "2": "根拠確認方法",
+        "3": "判断基準・確認項目"
+      }
+    },
+    "B": {
+      "file": "behavior_rule_master.csv",
+      "categories": {
+        "1": "出力構成・説明方法",
+        "2": "業務手順",
+        "3": "処理優先度"
+      }
+    }
+  },
+  "row": [
+    "id",
+    "rev",
+    "category",
+    "condition",
+    "rule",
+    "before_example",
+    "after_example",
+    "priority",
+    "state"
+  ],
+  "int_columns": [
+    0,
+    1,
+    2,
+    7,
+    8
+  ],
+  "text_columns": [
+    3,
+    4,
+    5,
+    6
+  ],
+  "scope": {
+    "1": "全案件共通（scope_id=0）",
+    "2": "顧客（許可済み数値IDの専用ファイル）",
+    "3": "物件（許可済み数値IDの専用ファイル）"
+  },
+  "basis": {
+    "1": "正当な権限者による明示的指摘",
+    "2": "修正差分等からの推定"
+  },
+  "mode": {
+    "1": "自動反映申請",
+    "2": "要審査候補"
+  },
+  "state": {
+    "1": "適用中",
+    "2": "廃止（墓標、再利用禁止）"
+  },
+  "priority": {
+    "1": "高",
+    "2": "標準",
+    "3": "補助"
+  },
+  "delta_keys": [
+    "version",
+    "job",
+    "feedback",
+    "kind",
+    "scope",
+    "base",
+    "basis",
+    "mode",
+    "ops"
+  ],
+  "ops": {
+    "1": [
+      "op",
+      "id",
+      "new_row",
+      "reason"
+    ],
+    "2": [
+      "op",
+      "id",
+      "old_row",
+      "new_row",
+      "reason"
+    ],
+    "3": [
+      "op",
+      "id",
+      "old_row",
+      "reason"
+    ]
+  },
+  "candidate_keys": [
+    "version",
+    "job",
+    "feedback",
+    "kind",
+    "scope",
+    "basis",
+    "candidate"
+  ],
+  "candidate_kinds": {
+    "T": "既存建築用語CSV候補",
+    "D": "既存設計項目CSV候補"
+  },
+  "candidate": [
+    "existing_key_or_empty",
+    "condition",
+    "proposed_generalized_value",
+    "reason"
+  ],
+  "rules": [
+    "1ジョブ1ファイル。base=max(rev)（空は0）。idはファイル内既存最大IDより大。new_row.rev=base+1。廃止は旧行を維持したままrevとstateを更新。",
+    "scopeとkindはPA側台帳で認可。投稿者を本文で認証しない。顧客・物件専用ファイルは分離。単発訂正、事実関係は既存物件JSONへ。",
+    "自動はWの明示指摘、全体または認可された限定範囲、ADD/UPDATEのみ、既存分類・優先度を変えず、標準・補助優先度。管理者承認が必要なR/B/T/D・廃止・推定・曖昧・確定性を変える指摘は審査。自動経路の受理は検証済み権限とポリシーに基づく。",
+    "本文は汎用化した情報のみ、固有情報・秘密・認証情報・個別原文を共通CSVへ載せない。外部権限/法令/事実/安全/基本文末規則を上書き不可。"
+  ]
+}

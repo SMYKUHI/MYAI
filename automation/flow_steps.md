@@ -11,7 +11,7 @@ SharePointリスト:
 ## A. 受信フロー（新しいチャネルメッセージが追加されたとき）
 1. チーム・チャネルを固定し、実際の送信者/接続ID、本文取得可否を実機確認する。返信トリガーは想定しない。実行同時実行数1、トリガー制限に留意。投稿者IDを本文の自己申告で認証しない。
 2. 投稿本文をコンテンツ変換「HTML からテキスト」へ。出力に自動改行が入る場合はASCII封筒全体から空白・CR・LF・タブを除去（本文差分そのものには行わない）。例：replace(replace(replace(replace(body('HTML_to_text'), ' ', ''),decodeUriComponent('%0A'),''),decodeUriComponent('%0D'),''),decodeUriComponent('%09'),'')。アクションの内部名は実際の名前へ変更。
-3. MYAI2タグ以外は無視。Parse JSONで tag/job/part/total/bytes/data を必須とし、追加プロパティ禁止。整数・範囲1<=part<=total<=1000、data長1..8000、本文長<=10000、Job形式を確認。デコード失敗や変換による混入は隔離。
+3. MYAI2タグは従来処理、MYAI_FB2タグはfeedback_flow.mdに分岐する。その他は無視。Parse JSONで tag/job/part/total/bytes/data を必須とし、追加プロパティ禁止。整数・範囲1<=part<=total<=1000、data長1..8000、本文長<=10000、Job形式を確認。デコード失敗や変換による混入は隔離。
 4. Job単位でSender/Channel/Total/Bytesが一致することを確認。Partsキーが存在すればdata等が完全一致する場合のみ無処理。一致しなければ隔離し、既存確定データは上書きしない。一意制約競合は再取得して比較。未着のpartを補完できるまでCurrentに触れない。
 5. 受信数と1..totalの連続性を確認。Readyに更新。受信期限を超えた不完全ジョブはエラー通知し、保留または隔離。同一jobの再送は同一断片に限る。
 
