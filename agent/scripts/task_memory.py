@@ -20,7 +20,7 @@ def text(s):return type(s) is str and bool(s.strip())
 def validate_row(r):
     require(type(r) is list and len(r)==len(C),'task row width')
     id,k,p,i,a,pr,st,cr,due,dk,nxt,lc,lr,attempt,key,source,title,detail,ev,out=r
-    require(pos(id) and type(k) is int and k in range(1,6) and integer(p) and integer(i) and (p or not i),'task identity')
+    require(pos(id) and type(k) is int and k in range(1,8) and (k<6 or p>0) and integer(p) and integer(i) and (p or not i),'task identity')
     require(type(a) is int and a in (0,1,2) and type(pr) is int and pr in range(1,5) and type(st) is int and st in range(1,8),'task codes')
     require(all(ts(x) for x in (cr,due,nxt,lc,lr)) and cr>0 and (not lc or lc>=cr) and (not lr or lc>=lr>=cr),'task time')
     require(type(dk) is int and dk in (0,1,2) and (due==0)==(dk==0),'deadline basis')

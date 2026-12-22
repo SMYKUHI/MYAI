@@ -17,7 +17,8 @@
     "W",
     "R",
     "B",
-    "TASKS"
+    "TASKS",
+    "DRAWINGS"
   ],
   "meta_fields": [
     "format",
@@ -37,7 +38,9 @@
     "m/<csv-name>": "CSV header at id=0 and original row order, id=1..n",
     "D": "transaction delta or null, id=0",
     "Q": "task queue root without tasks (id=0)",
-    "T": "task row (id=first array value)"
+    "T": "task row (id=first array value)",
+    "G": "drawing ledger root (id=0)",
+    "g/<table>": "drawing ledger row, id=first element"
   },
   "scope": {
     "MASTERS": [
@@ -50,7 +53,8 @@
     ],
     "PROJECT": "[3,p]",
     "W/R/B": "[1,0], [2,customer], [3,project]",
-    "TASKS": "[4,owner_no]"
+    "TASKS": "[4,owner_no]",
+    "DRAWINGS": "[3,p]"
   },
   "rules": [
     "Each snapshot is a single worksheet; signed-in platform authority is separate from content integrity.",

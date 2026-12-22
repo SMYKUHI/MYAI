@@ -10,6 +10,7 @@ office_schema='schema/office_schema.json'
 masters=['masters/design_issue_master.csv','masters/architecture_abbreviations.csv','masters/decision_factor_master.csv','masters/master_relations.csv','masters/master_revision.csv','masters/codes.csv']
 feedback_schema='schema/feedback_schema.json'
 task_schema='schema/task_schema.json'
+drawing_schema='schema/drawing_schema.json'
 feedback_masters=['masters/writing_rule_master.csv','masters/review_rule_master.csv','masters/behavior_rule_master.csv']
 feedback=[feedback_schema,office_schema,*feedback_masters]
 SPECS=[
@@ -19,7 +20,8 @@ SPECS=[
  ('myai-knowledge-management','案件横断で採用・不採用理由や意思決定要因、検証結果、反例を整理し設計知識候補を蓄積、再利用する。','skills/knowledge_management_skill.md',[schema,*masters,*feedback],False),
  ('myai-memory-dispatch','最新Excelの版確認、差分検証、次版生成、指定フォルダ直接保存。','agent/memory_dispatch_skill.md',[schema,*masters,*feedback],True),
  ('myai-feedback-learning','チェックバックから修正意図を理解、汎用化し既存ルールと照合、次版Excel直接保存、次回適用。','skills/feedback_learning_skill.md',[schema,*masters,*feedback],True),
- ('myai-task-management','タスクの発見、登録、重複判定、議事録・次回レジメ作成、返信・アンケート・雑務の追跡、再確認と保存。','skills/task_management_skill.md',[schema,*feedback,task_schema],True),
+ ('myai-task-management','タスクの発見、登録、重複判定、議事録・次回レジメ作成、返信・アンケート・雑務の追跡、図面変更履歴・増減表作成、再確認と保存。','skills/task_management_skill.md',[schema,*feedback,task_schema],True),
+ ('myai-drawing-change','図面改訂、変更履歴、数量・金額増減、論点・比較基準の照合、変更台帳の保存と成果物作成。','skills/drawing_change_skill.md',[schema,*masters,*feedback,task_schema,drawing_schema],True),
 ]
 def info(path):
     zi=ZipInfo(path,date_time=(2026,12,22,0,0,0))
@@ -49,6 +51,8 @@ def main():
             file_map['resources/'+Path(rel).name]=(ROOT/rel).read_bytes()
         if script:
             file_map['resources/task_schema.json']=(ROOT/task_schema).read_bytes()
+            file_map['resources/drawing_schema.json']=(ROOT/drawing_schema).read_bytes()
+            file_map['scripts/drawing_memory.py']=(A/'scripts/drawing_memory.py').read_bytes()
             file_map['scripts/task_memory.py']=(A/'scripts/task_memory.py').read_bytes()
             file_map['scripts/project_memory.py']=(A/'scripts/project_memory.py').read_bytes()
             file_map['scripts/feedback_memory.py']=(A/'scripts/feedback_memory.py').read_bytes()
@@ -66,7 +70,7 @@ def main():
         assert size<=50*1024*1024
         metadata.append({'name':name,'canonical_source':source,'description':desc,'instruction_characters':len(body),'zip':'dist/'+zip_path.name,'zip_bytes':size,'sha256':hashlib.sha256(zip_path.read_bytes()).hexdigest(),'files':sorted(file_map)})
     assert sum(len(m['files']) for m in metadata)<=350
-    manifest={'version':'3.1.0','agent_instruction_characters':len(instructions),'master_revision':json.loads((ROOT/schema).read_text())['master_revision'],'skills':metadata}
+    manifest={'version':'3.2.0','agent_instruction_characters':len(instructions),'master_revision':json.loads((ROOT/schema).read_text())['master_revision'],'skills':metadata}
     (A/'package_manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n')
     print('Agent:',len(instructions),'characters; skills:',len(metadata))
     for m in metadata: print(m['name'],m['instruction_characters'],'chars,',m['zip_bytes'],'bytes')

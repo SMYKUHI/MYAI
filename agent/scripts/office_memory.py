@@ -6,6 +6,7 @@ from pathlib import Path
 from project_memory import require,loads,integer,pos,validate as project_validate,apply_delta as project_apply,S as PS
 import feedback_memory as fb
 import task_memory as tq
+import drawing_memory as dr
 
 ROOT=Path(__file__).resolve().parents[2]
 SCHEMA=ROOT/'schema/office_schema.json'
@@ -18,7 +19,7 @@ def canon(x):return json.dumps(x,ensure_ascii=False,sort_keys=True,separators=('
 def digest(meta,recs):return hashlib.sha256(canon({'meta':{k:v for k,v in meta.items() if k!='hash'},'records':recs}).encode()).hexdigest()
 def valid_scope(kind,sc):
     return type(sc) is list and len(sc)==2 and all(integer(i) for i in sc) and (
-        sc==[1,0] if kind in ('MASTERS','REGISTRY') else sc[0]==3 and pos(sc[1]) if kind=='PROJECT' else sc[0]==4 and pos(sc[1]) if kind=='TASKS' else sc==[1,0] or sc[0] in (2,3) and pos(sc[1]))
+        sc==[1,0] if kind in ('MASTERS','REGISTRY') else sc[0]==3 and pos(sc[1]) if kind in ('PROJECT','DRAWINGS') else sc[0]==4 and pos(sc[1]) if kind=='TASKS' else sc==[1,0] or sc[0] in (2,3) and pos(sc[1]))
 def validate_master_records(data):
     require(type(data) is dict and set(data)==set(MASTER_NAMES),'master tables')
     for k,rows in data.items():
@@ -45,6 +46,10 @@ def make(kind,scope,rev,data,*,parent='',base=-1,job=None,delta=None):
         require(data['p']==scope[1] and data['rev']==rev,'project identity')
         records.append(['P',0,{k:v for k,v in data.items() if k!='t'}])
         records.extend(['t/'+t,r[0],r] for t,rows in data['t'].items() for r in rows)
+    elif kind=='DRAWINGS':
+        dr.validate(data);require(data['p']==scope[1] and data['rev']==rev,'drawing ledger identity')
+        records.append(['G',0,{k:v for k,v in data.items() if k!='t'}])
+        records.extend(['g/'+t,r[0],r] for t,rows in data['t'].items() for r in rows)
     elif kind=='TASKS':
         tq.validate(data);require(data['owner']==scope[1] and data['rev']==rev,'task queue identity')
         records.append(['Q',0,{k:v for k,v in data.items() if k!='tasks'}])
@@ -78,6 +83,15 @@ def decode(s):
             require(sec.startswith('t/') and sec[2:] in TABLES and type(row) is list and row[0]==id,'project record key')
             data['t'][sec[2:]].append(row)
         require(data['p']==meta['scope'][1] and data['rev']==meta['rev'],'project mismatch')
+    elif k=='DRAWINGS':
+        root=next((r[2] for r in recs if r[:2]==['G',0]),None)
+        require(type(root) is dict and 't' not in root,'drawing root')
+        data={**root,'t':{t:[] for t in dr.TABLES}}
+        for sec,id,row in recs:
+            if sec in ('D','G'):require(id==0,'root ID');continue
+            require(sec.startswith('g/') and sec[2:] in dr.TABLES and type(row) is list and row[0]==id,'drawing row key')
+            data['t'][sec[2:]].append(row)
+        dr.validate(data);require(data['p']==meta['scope'][1] and data['rev']==meta['rev'],'drawing ledger mismatch')
     elif k=='TASKS':
         root=next((r[2] for r in recs if r[:2]==['Q',0]),None)
         require(type(root) is dict and 'tasks' not in root,'task root')
@@ -98,6 +112,7 @@ def decode(s):
     if d is not None:
         require(type(d) is dict and d.get('job')==meta['job'] and d.get('base')==meta['base'],'delta lineage')
         if k=='PROJECT':require(d.get('p')==meta['scope'][1] and d.get('version')==2,'project delta')
+        elif k=='DRAWINGS':dr.check_delta(d);require(d['p']==meta['scope'][1],'drawing delta project')
         elif k=='TASKS':tq.check_delta(d);require(d['owner']==meta['scope'][1],'task delta owner')
         elif k in ('W','R','B'):fb.check_delta(d);require(d['kind']==k and d['scope']==meta['scope'],'rule delta')
     return meta,data,d
@@ -167,10 +182,21 @@ def latest(snapshots,kind,scope):
     require(ordered[0]['meta']['base']==-1,'missing baseline')
     for a,b in zip(ordered,ordered[1:]):
         ma,mb=a['meta'],b['meta'];require(mb['base']==ma['rev'] and mb['parent']==ma['hash'],'missing or divergent parent')
+        if kind=='DRAWINGS':
+            _,prior,_=decode(a);_,after,d=decode(b)
+            require(dr.apply(prior,d,authorized=True,reviewed=True)==after,'drawing delta does not reproduce snapshot')
         if kind=='TASKS':
             _,prior,_=decode(a);_,after,d=decode(b)
             require(tq.apply(prior,d,authorized=True)==after,'task delta does not reproduce snapshot')
     return ordered[-1]
+def prepare_drawings(base,delta,project,masters,authorized=False,reviewed=False,history=()):
+    m,data,_=decode(base);mp,p,_=decode(project);mm,md,_=decode(masters)
+    require(m['kind']=='DRAWINGS' and mp['kind']=='PROJECT' and mm['kind']=='MASTERS' and data['p']==p['p'],'same project/masters required')
+    ext,mr=master_external(md);project_validate(p,ext,mr)
+    versions=[*history,base];require(latest(versions,'DRAWINGS',m['scope'])['meta']['hash']==m['hash'],'not latest drawing ledger')
+    require(all(s['meta']['job']!=delta['job'] for s in versions),'duplicate job')
+    result=dr.apply(data,delta,authorized,reviewed,{r[0] for r in p['t']['i']},ext['MASTER'])
+    return make('DRAWINGS',m['scope'],result['rev'],result,parent=m['hash'],base=m['rev'],job=delta['job'],delta=delta)
 def prepare_tasks(base,delta,authorized=False,history=()):
     m,data,_=decode(base);require(m['kind']=='TASKS','task kind')
     versions=[*history,base];require(latest(versions,'TASKS',m['scope'])['meta']['hash']==m['hash'],'not latest task queue')
@@ -245,6 +271,9 @@ def restore(s,masters,meeting,revision,client=False):
     by={r[0]:r for r in p['t']['r']};return ''.join(by[i][6] for i in rec[6])
 def main():
     p=argparse.ArgumentParser(description=__doc__);sub=p.add_subparsers(dest='cmd',required=True)
+    a=sub.add_parser('init-drawings');a.add_argument('p',type=int);a.add_argument('output_dir')
+    a=sub.add_parser('drawings');a.add_argument('base');a.add_argument('delta');a.add_argument('project');a.add_argument('masters');a.add_argument('output_dir');a.add_argument('--authorized',action='store_true');a.add_argument('--reviewed',action='store_true');a.add_argument('--history',nargs='*',default=[])
+    a=sub.add_parser('drawing-report');a.add_argument('file');a.add_argument('batch',type=int);a.add_argument('--reviewed-only',action='store_true')
     a=sub.add_parser('init-tasks');a.add_argument('owner',type=int);a.add_argument('output_dir')
     a=sub.add_parser('tasks');a.add_argument('base');a.add_argument('delta');a.add_argument('output_dir');a.add_argument('--authorized',action='store_true');a.add_argument('--history',nargs='*',default=[])
     a=sub.add_parser('due-tasks');a.add_argument('file');a.add_argument('now',type=int)
@@ -257,6 +286,8 @@ def main():
     a=sub.add_parser('init-project');a.add_argument('json');a.add_argument('masters');a.add_argument('p',type=int);a.add_argument('output_dir')
     a=sub.add_parser('latest');a.add_argument('kind',choices=OS['kinds']);a.add_argument('scope',nargs=2,type=int);a.add_argument('files',nargs='+')
     a=p.parse_args()
+    if a.cmd=='drawing-report':
+        m,data,_=decode(read_xlsx(a.file));require(m['kind']=='DRAWINGS','drawing kind');print(canon(dr.report(data,a.batch,a.reviewed_only)));return
     if a.cmd=='due-tasks':
         m,data,_=decode(read_xlsx(a.file));require(m['kind']=='TASKS','task kind');print(canon(tq.due_tasks(data,a.now)));return
     if a.cmd=='inspect':
@@ -265,7 +296,8 @@ def main():
         s=latest([read_xlsx(f) for f in a.files],a.kind,a.scope);print(canon(s['meta']));return
     if a.cmd=='restore':
         text=restore(read_xlsx(a.file),read_xlsx(a.masters),a.meeting,a.revision,a.client);Path(a.output).write_bytes(text.encode());return
-    if a.cmd=='init-tasks':s=make('TASKS',[4,a.owner],0,tq.init(a.owner))
+    if a.cmd=='init-drawings':s=make('DRAWINGS',[3,a.p],0,dr.init(a.p))
+    elif a.cmd=='init-tasks':s=make('TASKS',[4,a.owner],0,tq.init(a.owner))
     elif a.cmd=='init-project':
         data=loads(Path(a.json).read_text(encoding='utf-8-sig'));mm,md,_=decode(read_xlsx(a.masters));require(mm['kind']=='MASTERS','master kind');ext,mr=master_external(md)
         require(data['p']==a.p or data['rev']==0 and not any(data['t'].values()),'project reassignment forbidden')
@@ -278,7 +310,8 @@ def main():
         s=migrate_master(read_xlsx(a.base),read_xlsx(a.oldmasters),read_xlsx(a.newmasters),a.approved)
     else:
         base=read_xlsx(a.base);d=loads(Path(a.delta).read_text(encoding='utf-8-sig'))
-        if a.cmd=='tasks':s=prepare_tasks(base,d,a.authorized,[read_xlsx(f) for f in a.history])
+        if a.cmd=='drawings':s=prepare_drawings(base,d,read_xlsx(a.project),read_xlsx(a.masters),a.authorized,a.reviewed,[read_xlsx(f) for f in a.history])
+        elif a.cmd=='tasks':s=prepare_tasks(base,d,a.authorized,[read_xlsx(f) for f in a.history])
         elif a.cmd=='project':s=prepare_project(base,d,read_xlsx(a.masters),a.approved)
         else:s=prepare_rule(base,d,a.authorized,a.auto_authorized,a.approved,history=[read_xlsx(f) for f in a.history])
     target=Path(a.output_dir)/filename(s);write_xlsx(s,target);print(target)

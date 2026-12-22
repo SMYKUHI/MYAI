@@ -9,3 +9,5 @@
 会社環境での実機検証前は本番データを更新しない。
 
 タスク管理の実機確認はoperation/task_cycle.md末尾の受入確認も実施。
+
+図面管理はoperation/drawing_cycle.mdの実機受入確認を追加で実施。

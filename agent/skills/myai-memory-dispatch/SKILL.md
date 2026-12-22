@@ -17,3 +17,5 @@ schema/office_schema.jsonのDATA単一シートに格納した論理JSON/CSVを�
 5. Teams投稿・Power Automate・監視フローを使わない。Wordは客先議事録出力、PowerPointは説明資料出力に限定し、内部正本はExcelのみ。内部Excelの客先共有禁止。旧版の復元は最新PROJECT内のv/rを解析し、順番に原文を連結する。
 
 個人TASKSも同様の版管理。schema/task_schema.jsonとtask-managementスキルを使用し、office_memory.pyのtasksで全履歴・差分・所有者番号・認可を検査。個人専用フォルダにのみ保存する。
+
+DRAWINGSはdrawing_schema.jsonの別正本。drawingsコマンドで同案件PROJECTとMASTERS、全履歴、差分、認可を検査して次版を保存。図面比較/数量計算はmyai-drawing-changeへ。

@@ -2,7 +2,7 @@ import hashlib,json,zipfile
 from pathlib import Path
 a=Path(__file__).resolve().parent
 m=json.loads((a/'package_manifest.json').read_text())
-assert m['version']=='3.1.0' and len(m['skills'])==7
+assert m['version']=='3.2.0' and len(m['skills'])==8
 assert len((a/'instructions.md').read_text())<=8000
 for s in m['skills']:
     p=a/s['zip']
@@ -10,4 +10,4 @@ for s in m['skills']:
     with zipfile.ZipFile(p) as z:
         assert z.testzip() is None and sorted(z.namelist())==s['files']
         assert len(z.read('SKILL.md').decode())<20000
-print('7 skill packages OK')
+print('8 skill packages OK')
