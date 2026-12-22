@@ -5,6 +5,7 @@ import argparse,csv,hashlib,json,re,sys,uuid
 from pathlib import Path
 from project_memory import require,loads,integer,pos,validate as project_validate,apply_delta as project_apply,S as PS
 import feedback_memory as fb
+import task_memory as tq
 
 ROOT=Path(__file__).resolve().parents[2]
 SCHEMA=ROOT/'schema/office_schema.json'
@@ -17,7 +18,7 @@ def canon(x):return json.dumps(x,ensure_ascii=False,sort_keys=True,separators=('
 def digest(meta,recs):return hashlib.sha256(canon({'meta':{k:v for k,v in meta.items() if k!='hash'},'records':recs}).encode()).hexdigest()
 def valid_scope(kind,sc):
     return type(sc) is list and len(sc)==2 and all(integer(i) for i in sc) and (
-        sc==[1,0] if kind in ('MASTERS','REGISTRY') else sc[0]==3 and pos(sc[1]) if kind=='PROJECT' else sc==[1,0] or sc[0] in (2,3) and pos(sc[1]))
+        sc==[1,0] if kind in ('MASTERS','REGISTRY') else sc[0]==3 and pos(sc[1]) if kind=='PROJECT' else sc[0]==4 and pos(sc[1]) if kind=='TASKS' else sc==[1,0] or sc[0] in (2,3) and pos(sc[1]))
 def validate_master_records(data):
     require(type(data) is dict and set(data)==set(MASTER_NAMES),'master tables')
     for k,rows in data.items():
@@ -44,6 +45,10 @@ def make(kind,scope,rev,data,*,parent='',base=-1,job=None,delta=None):
         require(data['p']==scope[1] and data['rev']==rev,'project identity')
         records.append(['P',0,{k:v for k,v in data.items() if k!='t'}])
         records.extend(['t/'+t,r[0],r] for t,rows in data['t'].items() for r in rows)
+    elif kind=='TASKS':
+        tq.validate(data);require(data['owner']==scope[1] and data['rev']==rev,'task queue identity')
+        records.append(['Q',0,{k:v for k,v in data.items() if k!='tasks'}])
+        records.extend(['T',r[0],r] for r in data['tasks'])
     elif kind in ('W','R','B'):
         fb.validate(data,kind);require(fb.head(data)==rev,'rule revision')
         records.extend(['R',r[0],r] for r in data)
@@ -73,6 +78,12 @@ def decode(s):
             require(sec.startswith('t/') and sec[2:] in TABLES and type(row) is list and row[0]==id,'project record key')
             data['t'][sec[2:]].append(row)
         require(data['p']==meta['scope'][1] and data['rev']==meta['rev'],'project mismatch')
+    elif k=='TASKS':
+        root=next((r[2] for r in recs if r[:2]==['Q',0]),None)
+        require(type(root) is dict and 'tasks' not in root,'task root')
+        require(all(r[:2] in (['D',0],['Q',0]) or r[0]=='T' and type(r[2]) is list and r[1]==r[2][0] for r in recs),'task record key')
+        data={**root,'tasks':[r[2] for r in recs if r[0]=='T']}
+        tq.validate(data);require(data['owner']==meta['scope'][1] and data['rev']==meta['rev'],'task identity')
     elif k in ('W','R','B'):
         require(all(r[0]=='R' and type(r[2]) is list and r[1]==r[2][0] or r[:2]==['D',0] for r in recs),'rule record key')
         data=[r[2] for r in recs if r[0]=='R'];fb.validate(data,k);require(fb.head(data)==meta['rev'],'rules rev')
@@ -87,6 +98,7 @@ def decode(s):
     if d is not None:
         require(type(d) is dict and d.get('job')==meta['job'] and d.get('base')==meta['base'],'delta lineage')
         if k=='PROJECT':require(d.get('p')==meta['scope'][1] and d.get('version')==2,'project delta')
+        elif k=='TASKS':tq.check_delta(d);require(d['owner']==meta['scope'][1],'task delta owner')
         elif k in ('W','R','B'):fb.check_delta(d);require(d['kind']==k and d['scope']==meta['scope'],'rule delta')
     return meta,data,d
 def rows(s):
@@ -155,7 +167,16 @@ def latest(snapshots,kind,scope):
     require(ordered[0]['meta']['base']==-1,'missing baseline')
     for a,b in zip(ordered,ordered[1:]):
         ma,mb=a['meta'],b['meta'];require(mb['base']==ma['rev'] and mb['parent']==ma['hash'],'missing or divergent parent')
+        if kind=='TASKS':
+            _,prior,_=decode(a);_,after,d=decode(b)
+            require(tq.apply(prior,d,authorized=True)==after,'task delta does not reproduce snapshot')
     return ordered[-1]
+def prepare_tasks(base,delta,authorized=False,history=()):
+    m,data,_=decode(base);require(m['kind']=='TASKS','task kind')
+    versions=[*history,base];require(latest(versions,'TASKS',m['scope'])['meta']['hash']==m['hash'],'not latest task queue')
+    require(all(s['meta']['job']!=delta['job'] for s in versions),'duplicate job')
+    result=tq.apply(data,delta,authorized)
+    return make('TASKS',m['scope'],result['rev'],result,parent=m['hash'],base=m['rev'],job=delta['job'],delta=delta)
 def prepare_project(base,delta,masters,approved=False):
     m,p,_=decode(base);mm,md,_=decode(masters);require(m['kind']=='PROJECT' and mm['kind']=='MASTERS','kind')
     ext,mr=master_external(md);project_validate(p,ext,mr)
@@ -224,6 +245,9 @@ def restore(s,masters,meeting,revision,client=False):
     by={r[0]:r for r in p['t']['r']};return ''.join(by[i][6] for i in rec[6])
 def main():
     p=argparse.ArgumentParser(description=__doc__);sub=p.add_subparsers(dest='cmd',required=True)
+    a=sub.add_parser('init-tasks');a.add_argument('owner',type=int);a.add_argument('output_dir')
+    a=sub.add_parser('tasks');a.add_argument('base');a.add_argument('delta');a.add_argument('output_dir');a.add_argument('--authorized',action='store_true');a.add_argument('--history',nargs='*',default=[])
+    a=sub.add_parser('due-tasks');a.add_argument('file');a.add_argument('now',type=int)
     a=sub.add_parser('inspect');a.add_argument('file')
     a=sub.add_parser('project');a.add_argument('base');a.add_argument('delta');a.add_argument('masters');a.add_argument('output_dir');a.add_argument('--approved',action='store_true')
     a=sub.add_parser('rule');a.add_argument('base');a.add_argument('delta');a.add_argument('output_dir');a.add_argument('--authorized',action='store_true');a.add_argument('--history',nargs='*',default=[]);g=a.add_mutually_exclusive_group(required=True);g.add_argument('--auto-authorized',action='store_true');g.add_argument('--approved',action='store_true')
@@ -233,13 +257,16 @@ def main():
     a=sub.add_parser('init-project');a.add_argument('json');a.add_argument('masters');a.add_argument('p',type=int);a.add_argument('output_dir')
     a=sub.add_parser('latest');a.add_argument('kind',choices=OS['kinds']);a.add_argument('scope',nargs=2,type=int);a.add_argument('files',nargs='+')
     a=p.parse_args()
+    if a.cmd=='due-tasks':
+        m,data,_=decode(read_xlsx(a.file));require(m['kind']=='TASKS','task kind');print(canon(tq.due_tasks(data,a.now)));return
     if a.cmd=='inspect':
         s=read_xlsx(a.file);print(canon(s['meta']));return
     if a.cmd=='latest':
         s=latest([read_xlsx(f) for f in a.files],a.kind,a.scope);print(canon(s['meta']));return
     if a.cmd=='restore':
         text=restore(read_xlsx(a.file),read_xlsx(a.masters),a.meeting,a.revision,a.client);Path(a.output).write_bytes(text.encode());return
-    if a.cmd=='init-project':
+    if a.cmd=='init-tasks':s=make('TASKS',[4,a.owner],0,tq.init(a.owner))
+    elif a.cmd=='init-project':
         data=loads(Path(a.json).read_text(encoding='utf-8-sig'));mm,md,_=decode(read_xlsx(a.masters));require(mm['kind']=='MASTERS','master kind');ext,mr=master_external(md)
         require(data['p']==a.p or data['rev']==0 and not any(data['t'].values()),'project reassignment forbidden')
         data['p']=a.p
@@ -251,7 +278,8 @@ def main():
         s=migrate_master(read_xlsx(a.base),read_xlsx(a.oldmasters),read_xlsx(a.newmasters),a.approved)
     else:
         base=read_xlsx(a.base);d=loads(Path(a.delta).read_text(encoding='utf-8-sig'))
-        if a.cmd=='project':s=prepare_project(base,d,read_xlsx(a.masters),a.approved)
+        if a.cmd=='tasks':s=prepare_tasks(base,d,a.authorized,[read_xlsx(f) for f in a.history])
+        elif a.cmd=='project':s=prepare_project(base,d,read_xlsx(a.masters),a.approved)
         else:s=prepare_rule(base,d,a.authorized,a.auto_authorized,a.approved,history=[read_xlsx(f) for f in a.history])
     target=Path(a.output_dir)/filename(s);write_xlsx(s,target);print(target)
 if __name__=='__main__':

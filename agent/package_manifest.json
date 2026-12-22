@@ -1,6 +1,6 @@
 {
-  "version": "3.0.0",
-  "agent_instruction_characters": 2355,
+  "version": "3.1.0",
+  "agent_instruction_characters": 2812,
   "master_revision": "2026-12-22.v2.0",
   "skills": [
     {
@@ -9,8 +9,8 @@
       "description": "案件識別、メール・チャット・議事録・トランスクリプト・図面等の情報収集、前回以降の変更、定期点検。",
       "instruction_characters": 975,
       "zip": "dist/myai-source-intake.zip",
-      "zip_bytes": 8265,
-      "sha256": "3797c34fce1beb0191a4d860622c365fadab8769c2a41fecd7287acf1afc96fd",
+      "zip_bytes": 8343,
+      "sha256": "3b0085c30f10301b9d63502c019cd42151e664cb637744a8006e535df48c8222",
       "files": [
         "SKILL.md",
         "resources/behavior_rule_master.csv",
@@ -27,8 +27,8 @@
       "description": "建築設計・工事・設備・行政協議の客先提出用議事録。行政文書風の常体、文末、敬語、合意・承認・根拠の整理。",
       "instruction_characters": 16668,
       "zip": "dist/myai-meeting-minutes.zip",
-      "zip_bytes": 59688,
-      "sha256": "f3752dcfebab9f43396e15c69846370c54dfe105761fdcbd8e605d9167c23b27",
+      "zip_bytes": 59766,
+      "sha256": "797f39e1b438ef11b703ef3af1840ee57c6e37fb0b902cb9f65d444acd43f389",
       "files": [
         "SKILL.md",
         "resources/architecture_abbreviations.csv",
@@ -51,8 +51,8 @@
       "description": "建築設計項目の全件照合、設計条件、進捗、重要な未確認項目、次回打合せ議題、矛盾・残対応・潜在論点の抽出。",
       "instruction_characters": 1335,
       "zip": "dist/myai-design-review.zip",
-      "zip_bytes": 48771,
-      "sha256": "c0bdb24c1879ba19b49ba8c865daa723b82c9e51d6d26c6ef403aa000c46dd92",
+      "zip_bytes": 48849,
+      "sha256": "69cdc12199a77e042a732be928031df4b71f5b803d611c7f3151a596033ff15b",
       "files": [
         "SKILL.md",
         "resources/architecture_abbreviations.csv",
@@ -75,8 +75,8 @@
       "description": "案件横断で採用・不採用理由や意思決定要因、検証結果、反例を整理し設計知識候補を蓄積、再利用する。",
       "instruction_characters": 1002,
       "zip": "dist/myai-knowledge-management.zip",
-      "zip_bytes": 48336,
-      "sha256": "a65eb61e587fc4857238a2c766c8f769a3f54878e46683fb4db029b8c703f2b3",
+      "zip_bytes": 48414,
+      "sha256": "5b74a6673556e2966d2b0941e2a73b16706e55610e021a07e972258d154485ab",
       "files": [
         "SKILL.md",
         "resources/architecture_abbreviations.csv",
@@ -97,10 +97,10 @@
       "name": "myai-memory-dispatch",
       "canonical_source": "agent/memory_dispatch_skill.md",
       "description": "最新Excelの版確認、差分検証、次版生成、指定フォルダ直接保存。",
-      "instruction_characters": 1673,
+      "instruction_characters": 1795,
       "zip": "dist/myai-memory-dispatch.zip",
-      "zip_bytes": 63283,
-      "sha256": "68eaa260de471b1ecc3be5456055a94cf45d050c3511f05b946684fbb736a3e1",
+      "zip_bytes": 67381,
+      "sha256": "958881d059e1a958fce6b1224d3e893037bc5749835ca5b96670c6c4ee89d4b4",
       "files": [
         "SKILL.md",
         "resources/architecture_abbreviations.csv",
@@ -114,10 +114,12 @@
         "resources/master_revision.csv",
         "resources/office_schema.json",
         "resources/review_rule_master.csv",
+        "resources/task_schema.json",
         "resources/writing_rule_master.csv",
         "scripts/feedback_memory.py",
         "scripts/office_memory.py",
-        "scripts/project_memory.py"
+        "scripts/project_memory.py",
+        "scripts/task_memory.py"
       ]
     },
     {
@@ -126,8 +128,8 @@
       "description": "チェックバックから修正意図を理解、汎用化し既存ルールと照合、次版Excel直接保存、次回適用。",
       "instruction_characters": 3012,
       "zip": "dist/myai-feedback-learning.zip",
-      "zip_bytes": 64717,
-      "sha256": "92c1a208f00f0406cec2fbd5c859b709a8dff4466c11cd7d2dd87e9242238156",
+      "zip_bytes": 68726,
+      "sha256": "b7cc16d8918935beb3051b1924bebc7efd4acaf3aea4f4c77768675aad36b71d",
       "files": [
         "SKILL.md",
         "resources/architecture_abbreviations.csv",
@@ -141,10 +143,35 @@
         "resources/master_revision.csv",
         "resources/office_schema.json",
         "resources/review_rule_master.csv",
+        "resources/task_schema.json",
         "resources/writing_rule_master.csv",
         "scripts/feedback_memory.py",
         "scripts/office_memory.py",
-        "scripts/project_memory.py"
+        "scripts/project_memory.py",
+        "scripts/task_memory.py"
+      ]
+    },
+    {
+      "name": "myai-task-management",
+      "canonical_source": "skills/task_management_skill.md",
+      "description": "タスクの発見、登録、重複判定、議事録・次回レジメ作成、返信・アンケート・雑務の追跡、再確認と保存。",
+      "instruction_characters": 3271,
+      "zip": "dist/myai-task-management.zip",
+      "zip_bytes": 29296,
+      "sha256": "5d1b7aa3bef40aa6a0531f087a82627c2dd6fea966603ff0b8ce4cd9869320a8",
+      "files": [
+        "SKILL.md",
+        "resources/behavior_rule_master.csv",
+        "resources/data_schema.json",
+        "resources/feedback_schema.json",
+        "resources/office_schema.json",
+        "resources/review_rule_master.csv",
+        "resources/task_schema.json",
+        "resources/writing_rule_master.csv",
+        "scripts/feedback_memory.py",
+        "scripts/office_memory.py",
+        "scripts/project_memory.py",
+        "scripts/task_memory.py"
       ]
     }
   ]

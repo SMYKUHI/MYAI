@@ -9,7 +9,7 @@ def reject(f):
     except (ValueError,TypeError,KeyError,IndexError):return
     raise AssertionError('expected rejection')
 files=list((ROOT/'initial').glob('*.xlsx'))
-assert len(files)==6
+assert len(files)==7
 initial={read_xlsx(f)['meta']['kind']:read_xlsx(f) for f in files}
 m,md,_=decode(initial['MASTERS'])
 assert md==csv_tables(ROOT/'masters',MASTER_NAMES)
@@ -51,4 +51,4 @@ nm=prepare_admin(master,new,True)
 migrated=migrate_master(p2,master,nm,True)
 assert decode(migrated)[1]['t']==decode(p2)[1]['t'] and migrated['meta']['rev']==3
 badmaster=copy.deepcopy(new);badmaster['design_issue_master'][1][-1]='999999';reject(lambda:prepare_admin(master,badmaster,True))
-print('OK: 6 initial Office workbooks, exact records/long Unicode, master counts, revision/parent/hash, forks, stale/conflicting updates, feedback replay, admin migration.')
+print('OK: 7 initial Office workbooks, exact records/long Unicode, master counts, revision/parent/hash, forks, stale/conflicting updates, feedback replay, admin migration.')

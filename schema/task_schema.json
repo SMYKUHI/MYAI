@@ -1,0 +1,18 @@
+{
+  "version":1,
+  "kind":"TASKS",
+  "scope":"[4,owner_no] : private per-user folder; numeric ID does not grant access",
+  "root":{"version":1,"owner":1,"rev":0,"high":0,"tasks":[]},
+  "fields":["id","kind","project","issue","actor","priority","status","created","due","due_kind","next","last_check","last_reminder","attempts","key","source","title","detail","evidence","result"],
+  "kind_codes":{"1":"minutes","2":"next_meeting_agenda","3":"reply_followup","4":"survey_followup","5":"misc_followup"},
+  "actor_codes":{"0":"unknown","1":"Copilot/owner","2":"another person"},
+  "priority_codes":{"1":"urgent","2":"high","3":"normal","4":"low"},
+  "status_codes":{"1":"ready","2":"in_progress","3":"waiting_for_evidence","4":"needs_review","5":"complete","6":"cancelled","7":"retry"},
+  "due_kind_codes":{"0":"unspecified","1":"explicit_deadline","2":"proposed_target"},
+  "time":"0 for unknown/none, otherwise YYYYMMDDHHMM JST (12 decimal digits). next=0 only for closed tasks; no guessed official deadline.",
+  "key":"stable source/request identity; unique across ALL tasks including closed; independently deduplicate semantically across different sources before ADD",
+  "evidence":"list of nonempty durable source/document locators (not AI opinion); for final transitions include completion/cancellation proof",
+  "result":"saved document locator, draft/wait reason, verified reply or completion summary; generated draft alone is not completion",
+  "delta":{"version":1,"owner":1,"base":0,"job":"UUID","ops":[[1,"new row"],[2,"old row","new row"]]},
+  "rules":["No deletion. Revision histories preserve changes, IDs and keys never reused.","ADD requires new ID > high and status READY or NEEDS_REVIEW. UPDATE requires exact old row, immutable ID/kind/key/created, valid transition, evidence on completion/cancellation. New evidence appends only.","Only READY and due RETRY can execute. WAITING due rows are rechecked; NEEDS_REVIEW prompts user. IN_PROGRESS from previous interrupted run is recovered by examining existing output before retry; no blind resend or duplicate creation.","Reminder presentation is not task completion. Do not send email/Teams messages or submit forms without explicit approval; default output is an internal reminder or prepared draft.","Snapshot verified upload before treating updates as durable. Host verifies real permission, source coverage and evidence; script validates local structure only."]
+}
