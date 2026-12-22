@@ -1,2 +1,0 @@
-id,rev,category,condition,rule,before_example,after_example,priority,state
-1,1,1,"会議時点で行為が完了している","完了済みの行為には完了形を使用し、予定・依頼と区別する。","ご承認いただく。","ご承認いただいた。",2,1
